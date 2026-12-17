@@ -21,14 +21,6 @@ renderInspector=function(){
 
 function updateReferenceFeedback(){
  const last=state.refs.at(-1),box=$('referenceFeedback');
- if (drawerSearch) {
-  if (last) {
-   box.textContent = detailLabels[last.aspect] + (last.mode === 'exclude' ? ' · Less like this' : ' reference added');
-  } else {
-   box.textContent = state.clues.length ? 'Text clue added.' : 'Open a photo to use its visual details.';
-  }
-  return;
- }
  box.classList.toggle('has-reference',!!last);
  if(last){
   box.dataset.aspect=last.aspect;

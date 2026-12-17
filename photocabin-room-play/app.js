@@ -5,7 +5,14 @@
   const vac={active:false,x:0,y:0,since:0,hover:null,last:null};
   let rankXP=state.xp,rankTimer;
   function rankProgress(){const passed=R.overtaken(rankXP,state.xp);rankXP=state.xp;if(!passed.length)return;$('#rank-message').textContent='You passed '+passed.map(p=>p.name).join(' & ')+'! Now #'+(R.ranking(state).findIndex(p=>p.you)+1)+'.';$('#rank-celebration').hidden=false;clearTimeout(rankTimer);rankTimer=setTimeout(()=>$('#rank-celebration').hidden=true,4800);}
-  function save(){rankProgress();try{localStorage.setItem(KEY,JSON.stringify(state));}catch(e){toast('This browser could not save your changes. Please keep the page open.');}queueExpansionOffer();}
+  function save(){
+    rankProgress();
+    let saved = true;
+    try { localStorage.setItem(KEY, JSON.stringify(state)); }
+    catch { saved = false; toast('This browser could not save your changes. Please keep the page open.'); }
+    queueExpansionOffer();
+    return saved;
+  }
   function toast(text){$('#toast').textContent=text;$('#toast').classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('#toast').classList.remove('show'),3400);}
   function unlocked(){return R.decor.filter(d=>R.level(state)>=d.level&&!state.installed.includes(d.id));}
 
@@ -23,13 +30,29 @@
   function renderDust(){$('#dust-layer').innerHTML=state.debris.map(d=>{const p=RoomArt.point(d.u,d.v,4);return `<span class="dust-piece ${['paper','ball','dust'][d.kind]}" data-dust="${d.id}" role="img" aria-label="Loose paper, not a photo. ${esc(d.reason)}" style="left:${p.x/12}%;top:${p.y/9.4}%;--rot:${d.r}deg"></span>`;}).join('');}
   function openPhoto(id){if(placing||vac.active||animating.has(id))return;focused=focused===id?null:id;renderPhotos();if(focused)$('#gesture-note').textContent='Look closely. Drag this photo to a place in the room, or put it back.';else resetHint();}
   function resetHint(){$('#gesture-note').innerHTML='Drag a photo to KEEP, DISPLAY or FOR LATER.<br>Hold the vacuum, drag over a photo, then pause to collect. Check the Bag before deleting.';}
-  function renderDropZones(){const zones=RoomArt.zones(),actions={keep:'album',frame:'frames',later:'drawer'},names={keep:'Keep drawer. All saved photos, including displayed photos.',frame:'Display frame. Only photos chosen for display.',later:'For Later drawer. Review these photos tomorrow.'};$('#drop-zones').innerHTML=zones.map(z=>`<polygon class="drop-zone zone-${z.name}" data-zone="${z.name}" data-drop="${z.name}" data-action="${actions[z.name]}" role="button" tabindex="0" aria-label="${names[z.name]}" points="${z.points.map(p=>p.x+','+p.y).join(' ')}"/>`).join('');document.querySelectorAll('#drop-zones [data-drop]').forEach(el=>el.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();e.stopPropagation();if(focused)perform(focused,el.dataset.drop);else gallery(el.dataset.action==='drawer'?'drawer':el.dataset.action==='frames'?'frames':'album');}}));}
+  function renderDropZones(){const zones=RoomArt.zones(),actions={keep:'album',frame:'frames',later:'drawer'},names={keep:'Keep drawer. All saved photos, including displayed photos.',frame:'Display frame. Only photos chosen for display.',later:'For Later drawer. Review these photos tomorrow.'};$('#drop-zones').innerHTML=zones.map(z=>`<polygon class="drop-zone zone-${z.name}" data-zone="${z.name}" data-drop="${z.name}" data-action="${actions[z.name]}" role="button" tabindex="0" aria-label="${names[z.name]}" points="${z.points.map(p=>p.x+','+p.y).join(' ')}"/>`).join('');document.querySelectorAll('#drop-zones [data-drop]').forEach(el=>el.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();e.stopPropagation();if(focused){
+      if(el.dataset.drop==='later')perform(focused,'later');
+      else beginJournalSave(focused,el.dataset.drop);
+    }else if(el.dataset.action==='album')openKeepCanvas();
+    else gallery(el.dataset.action==='drawer'?'drawer':'frames');}}));}
   function dragMode(on){stage.classList.toggle('drag-targets-active',on);RoomArt.setDragging(on);if(!on){document.querySelectorAll('.drop-over').forEach(t=>t.classList.remove('drop-over'));}$('#gesture-note').textContent=on?'Drop in KEEP to save, DISPLAY to save and show, or FOR LATER to review tomorrow.':'Drag a photo to KEEP, DISPLAY or FOR LATER. Hold the vacuum to collect unwanted photos; check the Bag before deleting.';}
   function inPolygon(x,y,points){let inside=false;for(let i=0,j=points.length-1;i<points.length;j=i++){const a=points[i],b=points[j];if(((a.y>y)!==(b.y>y))&&(x<(b.x-a.x)*(y-a.y)/(b.y-a.y)+a.x))inside=!inside;}return inside;}
   function hitTarget(x,y){const box=stage.getBoundingClientRect(),u=(x-box.left)/box.width*1200,v=(y-box.top)/box.height*940;const zone=RoomArt.zones().find(z=>inPolygon(u,v,z.points));if(zone)return document.querySelector('[data-drop="'+zone.name+'"]');return [...document.querySelectorAll('[data-drop]')].find(el=>{const b=el.getBoundingClientRect(),pad=8;return x>=b.left-pad&&x<=b.right+pad&&y>=b.top-pad&&y<=b.bottom+pad;});}
-  function bindPhoto(el){let drag=null,suppressClick=false;const id=el.dataset.photo;el.addEventListener('pointerdown',e=>{if(e.button!==0||e.target.closest('button')||placing||vac.active||animating.has(id))return;suppressClick=false;drag={x:e.clientX,y:e.clientY,moved:false};el.setPointerCapture(e.pointerId);});el.addEventListener('pointermove',e=>{if(!drag)return;drag.moved=drag.moved||Math.hypot(e.clientX-drag.x,e.clientY-drag.y)>7;if(!drag.moved)return;dragMode(true);focused=null;syncPhotoActions();$('#scene-dimmer').hidden=true;el.classList.remove('inspecting');el.classList.add('dragging');el.style.zIndex=180;const b=stage.getBoundingClientRect();el.style.left=(e.clientX-b.left)/b.width*100+'%';el.style.top=(e.clientY-b.top)/b.height*100+'%';const over=hitTarget(e.clientX,e.clientY);document.querySelectorAll('[data-drop]').forEach(t=>t.classList.toggle('drop-over',t.dataset.drop===over?.dataset.drop));document.querySelectorAll('[data-zone]').forEach(t=>t.classList.toggle('drop-over',t.dataset.zone===over?.dataset.drop));});el.addEventListener('pointerup',e=>{if(!drag)return;const moved=drag.moved;drag=null;dragMode(false);document.querySelectorAll('[data-drop]').forEach(t=>t.classList.remove('drop-over'));suppressClick=moved;if(!moved)return;const target=hitTarget(e.clientX,e.clientY);if(target){perform(id,target.dataset.drop);return;}const b=stage.getBoundingClientRect(),point=RoomArt.inverse((e.clientX-b.left)/b.width*1200,(e.clientY-b.top)/b.height*940),p=R.item(state,id);p.u=Math.max(200,Math.min(R.roomSize(state)-25,point.u));p.v=Math.max(270,Math.min(R.roomSize(state)-30,point.v));save();renderPhotos();});el.addEventListener('click',e=>{if(suppressClick){suppressClick=false;return;}if(e.target.closest('button')||placing||vac.active||animating.has(id))return;openPhoto(id);});el.addEventListener('pointercancel',()=>{suppressClick=true;drag=null;dragMode(false);document.querySelectorAll('[data-drop]').forEach(t=>t.classList.remove('drop-over'));renderPhotos();});el.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openPhoto(id);}});}
+  function bindPhoto(el){let drag=null,suppressClick=false;const id=el.dataset.photo;el.addEventListener('pointerdown',e=>{if(e.button!==0||e.target.closest('button')||placing||vac.active||animating.has(id))return;suppressClick=false;drag={x:e.clientX,y:e.clientY,moved:false};el.setPointerCapture(e.pointerId);});el.addEventListener('pointermove',e=>{if(!drag)return;drag.moved=drag.moved||Math.hypot(e.clientX-drag.x,e.clientY-drag.y)>7;if(!drag.moved)return;dragMode(true);focused=null;syncPhotoActions();$('#scene-dimmer').hidden=true;el.classList.remove('inspecting');el.classList.add('dragging');el.style.zIndex=180;const b=stage.getBoundingClientRect();el.style.left=(e.clientX-b.left)/b.width*100+'%';el.style.top=(e.clientY-b.top)/b.height*100+'%';const over=hitTarget(e.clientX,e.clientY);document.querySelectorAll('[data-drop]').forEach(t=>t.classList.toggle('drop-over',t.dataset.drop===over?.dataset.drop));document.querySelectorAll('[data-zone]').forEach(t=>t.classList.toggle('drop-over',t.dataset.zone===over?.dataset.drop));});el.addEventListener('pointerup',e=>{if(!drag)return;const moved=drag.moved;drag=null;dragMode(false);document.querySelectorAll('[data-drop]').forEach(t=>t.classList.remove('drop-over'));suppressClick=moved;if(!moved)return;const target=hitTarget(e.clientX,e.clientY);if(target){
+      if (target.dataset.drop === 'keep') beginJournalSave(id, 'keep');
+      else perform(id,target.dataset.drop);
+      return;
+    }const b=stage.getBoundingClientRect(),point=RoomArt.inverse((e.clientX-b.left)/b.width*1200,(e.clientY-b.top)/b.height*940),p=R.item(state,id);p.u=Math.max(200,Math.min(R.roomSize(state)-25,point.u));p.v=Math.max(270,Math.min(R.roomSize(state)-30,point.v));save();renderPhotos();});el.addEventListener('click',e=>{if(suppressClick){suppressClick=false;return;}if(e.target.closest('button')||placing||vac.active||animating.has(id))return;openPhoto(id);});el.addEventListener('pointercancel',()=>{suppressClick=true;drag=null;dragMode(false);document.querySelectorAll('[data-drop]').forEach(t=>t.classList.remove('drop-over'));renderPhotos();});el.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openPhoto(id);}});}
   function popXP(n,point){if(!n)return;const el=document.createElement('span');el.className='xp-pop';el.textContent='+'+n+' XP';el.style.left=point.x+'px';el.style.top=point.y+'px';document.body.append(el);setTimeout(()=>el.remove(),1100);}
-  function perform(id,destination){if(animating.has(id))return;const p=R.item(state,id);if(!p||p.status!=='floor')return;const el=document.querySelector(`[data-photo="${id}"]`),b=el?.getBoundingClientRect(),before=R.level(state);try{const gain=R.decide(state,id,destination==='frame'?'keep':destination);if(destination==='frame')R.favourite(state,id);focused=null;syncPhotoActions();$('#scene-dimmer').hidden=true;animating.add(id);el?.classList.add(destination==='bag'?'sucked':'put-away');save();setTimeout(()=>{animating.delete(id);update();resetHint();if(b)popXP(gain,{x:b.left+b.width/2,y:b.top});toast(destination==='frame'?'Saved and displayed. Also in your Keep drawer.':destination==='keep'?'Saved to Album. Open the Keep drawer to see all saved photos.':destination==='later'?"Saved for tomorrow’s review.":'In the bag, not deleted yet. Open CHECK BAG to review or restore.');if(R.level(state)>before){const message=$('#toast').textContent;toast(message+' Level '+R.level(state)+'! New decor delivery unlocked.');}},410);}catch(e){toast(e.message);}}
+  function perform(id,destination,note){if(animating.has(id))return;const p=R.item(state,id);if(!p||p.status!=='floor')return;const el=document.querySelector(`[data-photo="${id}"]`),b=el?.getBoundingClientRect(),before=R.level(state);try{const gain=R.decide(state,id,destination==='frame'?'keep':destination);if(destination==='frame')R.favourite(state,id);
+    if (destination === 'keep' || destination === 'frame') {
+      state.journalDate ??= new Date().toLocaleDateString('sv-SE');
+      p.keptAt = Date.now();
+      p.keptDay = state.day;
+      if (note) p.note = note;
+      else if (note !== undefined) delete p.note;
+    }
+    focused=null;syncPhotoActions();$('#scene-dimmer').hidden=true;animating.add(id);el?.classList.add(destination==='bag'?'sucked':'put-away');save();setTimeout(()=>{animating.delete(id);update();resetHint();if(b)popXP(gain,{x:b.left+b.width/2,y:b.top});toast(destination==='frame'?'Saved and displayed. Also in your Keep drawer.':destination==='keep'?'Saved to Album. Open the Keep drawer to see all saved photos.':destination==='later'?"Saved for tomorrow’s review.":'In the bag, not deleted yet. Open CHECK BAG to review or restore.');if(R.level(state)>before){const message=$('#toast').textContent;toast(message+' Level '+R.level(state)+'! New decor delivery unlocked.');}},410);}catch(e){toast(e.message);}}
   const tool=$('#vacuum-tool'),nozzle=$('#vacuum-nozzle'),ring=$('.vac-ring'),hose=$('#hose-path');
   function moveVac(e){vac.x=e.clientX;vac.y=e.clientY;nozzle.style.left=vac.x+'px';nozzle.style.top=vac.y+'px';const b=tool.getBoundingClientRect(),sx=b.left+b.width*.5,sy=b.top+b.height*.6;hose.setAttribute('d',`M${sx} ${sy} Q${sx-90} ${sy-75} ${vac.x} ${vac.y-13}`);}
   function stopVac(){tool.classList.remove('in-use');$('#vacuum-cue').classList.remove('in-use');$('#vacuum-cue').querySelector('b').textContent='↓ TRY THE VACUUM';vac.active=false;vac.hover=null;vac.since=0;nozzle.hidden=true;ring.classList.remove('active');ring.style.setProperty('--progress',0);hose.setAttribute('d','');tool.style.opacity='';queueExpansionOffer();document.querySelectorAll('.suction-hover').forEach(e=>e.classList.remove('suction-hover'));}
@@ -52,9 +75,130 @@
   }
   function collection(){show(`<span class="kicker">YOUR DECOR COLLECTION / LEVEL ${R.level(state)}</span><h2 class="modal-title">A room that grows with you.</h2><p class="modal-desc">Expand your room at 120 and 200 total XP for more space and furniture spots. Use the expansion button above the room. Unlock decorations as you review. Choose a style, then place it in your room. Your furniture stays even when you miss a day.</p><div class="decor-grid">${R.decor.map(d=>{const unlocked=R.level(state)>=d.level,owned=state.installed.includes(d.id),using=state.styles[d.group]===d.id;return `<article class="decor-card ${unlocked?'':'locked'}">${unlocked&&!owned?'<span class="new-badge">NEW</span>':''}<div class="decor-icon" style="--tint:${d.colour}33">${icon(d)}</div><small>LEVEL ${d.level} ${using?'· IN YOUR ROOM':owned?'· COLLECTED':''}</small><h3>${d.name}</h3><p>${d.desc}</p><button data-action="place-decor" data-id="${d.id}" ${unlocked?'':'disabled'}>${using?'Move / use again':unlocked?'Place in my room':'Unlock at level '+d.level}</button></article>`;}).join('')}</div><p class="modal-note">Level 2: 100 XP · Level 3: 160 XP · Level 4: 260 XP · Level 5: 360 XP. +5 XP for reviewing a photo, +40 on finishing a day, capped at 100 per day. No extra reward for deleting more.</p>`);}
   function place(id){const d=R.decor.find(d=>d.id===id);if(!d||R.level(state)<d.level)return;close();clearFocus();if(['frames','wallpaper','rug'].includes(d.group)){R.install(state,id);save();update();toast(d.name+' added to your room.');return;}placing=id;const locations=RoomArt.anchors[d.group];$('#placement-layer').hidden=false;$('#placement-layer').innerHTML=`<span class="placement-title">Choose a spot for your ${d.name.toLowerCase()}.</span>${locations.map((a,i)=>{const p=RoomArt.point(a[0]+45,a[1]+45,30);return `<button data-action="confirm-place" data-id="${id}" data-spot="${i}" aria-label="Place ${d.name} in spot ${i+1}" style="left:${p.x/12}%;top:${p.y/9.4}%">Place here</button>`;}).join('')}<button class="cancel-placement" data-action="cancel-place">Cancel</button>`;update();}
-  function gallery(type){const later=type==='drawer',frames=type==='frames',photos=later?R.later(state):frames?R.displayed(state):R.kept(state);const keep=!later&&!frames;show(`${keep?'':`<span class="kicker">${later?'FOR LATER DRAWER':'WALL DISPLAY / SAVED PHOTOS'}</span>`}<h2 class="modal-title">${later?'Review tomorrow.':frames?'Only the photos you chose to display.':'Keep drawer'}</h2><p class="modal-desc">${later?'Saved for tomorrow’s review. These photos stay here until you review them; you can bring one back now.':frames?'Every displayed photo is also saved in your Keep drawer. Other saved photos are not shown here.':photos.length+' saved '+(photos.length===1?'photo':'photos')}</p>${keep?`<a class="drawer-find" href="../shiying-visual-canvas/en/?library=drawer"><span aria-hidden="true">⌕</span><strong>Find a photo</strong><span class="drawer-find-detail">Visual Canvas</span></a>`:''}${photos.length?`<div class="photo-grid">${photos.map(p=>{const data=R.sample(p.sampleId),shown=R.displayed(state).some(d=>d.id===p.id);return `<article class="saved-photo"><img src="${data.src}" alt="${esc(data.title)}"><strong>${esc(data.title)}</strong>${shown?'<span class="display-badge">Saved + displayed</span>':''}<button data-action="${later?'review-later':'choose-frame'}" data-id="${p.id}">${later?'Review now':state.favourite===p.id?'In the main frame':shown?'Show in main frame':'Save and display'}</button></article>`;}).join('')}</div>`:`<p class="empty-gallery">${later?'Drag a photo onto the purple FOR LATER drawer. It will return for review on a following day.':frames?'Drag a favourite onto the pink DISPLAY frame, or choose a saved photo from the Keep drawer.':'Drag a photo onto the green KEEP drawer. Photos dropped onto DISPLAY are saved here too.'}</p>`}<p class="modal-note">Photos are sample content. No real album or cloud account is connected.</p>`);}
+  const canvasUrl = '../shiying-visual-canvas/en/?from=keep';
+  const journalUrl = () => 'journal/?day=' + state.day;
+
+  function beginJournalSave(id, destination) {
+    const photo = R.item(state, id);
+    if (photo?.status !== 'floor') return;
+    const data = R.sample(photo.sampleId);
+    show(`<section class="wall-detail cabin-journal-save">
+      <h2 class="modal-title">A photo. A few words from you.</h2>
+      <figure class="cabin-journal-print">
+        <span class="cabin-journal-tape" aria-hidden="true"></span>
+        <img src="${esc(data.src)}" alt="${esc(data.title)}" class="${data.effect}">
+        <figcaption>${esc(data.title)}</figcaption>
+      </figure>
+      <form id="cabin-journal-save" data-id="${esc(id)}" data-destination="${destination}">
+        <label for="cabin-memory">A note to your future self <small>Optional</small></label>
+        <textarea id="cabin-memory" rows="3" maxlength="300" placeholder="What happened? Why do you want to keep this photo?">${esc(photo.note || '')}</textarea>
+        <div class="wall-actions">
+          <button type="submit" class="wall-primary">${destination === 'frame' ? 'Display & add to journal' : 'Add to my journal'}</button>
+          <button type="button" data-action="close-modal">Cancel</button>
+        </div>
+      </form>
+    </section>`);
+    modal.scrollTop = 0;
+  }
+
+  function openKeepCanvas() {
+    save();
+    window.location.assign?.(canvasUrl);
+  }
+
+  function photoWall(returnTo) {
+    const photos = R.displayed(state);
+    const main = photos.find(photo => photo.id === state.favourite);
+    const ordered = main ? [main, ...photos.filter(photo => photo !== main)] : photos;
+    const frames = ordered.map(photo => {
+      const data = R.sample(photo.sampleId);
+      const featured = photo === main;
+      return `<button type="button" class="wall-photo${featured ? ' wall-featured' : ''}"
+          data-action="wall-photo" data-id="${esc(photo.id)}">
+        <span class="wall-photo-print"><img src="${esc(data.src)}" alt="" class="${data.effect}" loading="lazy"></span>
+        <span class="wall-photo-label">${esc(data.title)}</span>
+        ${photo.note ? '<span class="wall-note-marker" aria-label="Has a note">✎</span>' : ''}
+      </button>`;
+    }).join('');
+    show(`<section class="wall-view">
+      <h2 class="modal-title" tabindex="-1">Photo wall</h2>
+      <p class="modal-desc">${photos.length ? 'Only the photos you chose to display.' : 'Drag a favourite onto the pink DISPLAY frame to put it on your wall.'}</p>
+      ${photos.length ? `<div class="wall-frames">${frames}</div>` : '<div class="wall-empty"><span aria-hidden="true">▧</span><p>Your wall is empty.</p></div>'}
+    </section>`);
+    const previous = returnTo && Array.from(document.querySelectorAll('.wall-photo'))
+      .find(button => button.dataset.id === returnTo);
+    (previous || $('.wall-view h2'))?.focus?.({preventScroll: !previous});
+  }
+
+  function displayedPhoto(id) {
+    return R.displayed(state).find(photo => photo.id === id);
+  }
+
+  function openWallPhoto(id, edit = false) {
+    const photo = displayedPhoto(id);
+    if (!photo) return;
+    const data = R.sample(photo.sampleId);
+    const note = typeof photo.note === 'string' ? photo.note : '';
+    show(`<section class="wall-detail">
+      <button type="button" class="wall-back" data-action="photo-wall" data-id="${esc(id)}">‹ Photo wall</button>
+      <h2 class="modal-title" tabindex="-1">${esc(data.title)}</h2>
+      <div class="wall-detail-print"><img id="wall-detail-image" src="${esc(data.src)}" alt="${esc(data.title)}" class="${data.effect}"></div>
+      ${edit ? `<form id="wall-note-form" data-id="${esc(id)}">
+        <label for="wall-note">Your note</label>
+        <textarea id="wall-note" name="note" rows="3" maxlength="280" placeholder="What do you want to remember?">${esc(note)}</textarea>
+        <div class="wall-actions">
+          <button type="submit" class="wall-primary">Save note</button>
+          <button type="button" data-action="wall-photo" data-id="${esc(id)}">Cancel</button>
+        </div>
+        <p id="wall-note-status" role="status"></p>
+      </form>` : `
+        ${note ? `<p class="wall-note-text">${esc(note)}</p>` : ''}
+        <div class="wall-actions">
+          <button type="button" class="wall-primary" data-action="edit-wall-note" data-id="${esc(id)}">${note ? 'Edit note' : 'Add a note'}</button>
+          <button type="button" data-action="share-wall-photo" data-id="${esc(id)}" aria-expanded="false" aria-controls="wall-share">Share</button>
+        </div>
+        <div id="wall-share" class="wall-share" hidden>
+          ${note ? '<label><input type="checkbox"> Include my note</label>' : ''}
+          <button type="button" class="wall-primary" disabled>Preparing photo…</button>
+          <p role="status"></p>
+        </div>
+        ${state.favourite !== id ? `<button type="button" class="wall-main-frame" data-action="feature-wall-photo" data-id="${esc(id)}">Show in the main frame</button>` : ''}
+      `}
+    </section>`);
+    modal.scrollTop = 0;
+    (edit ? $('#wall-note') : $('.wall-detail h2'))?.focus?.();
+  }
+
+  function gallery(type) {
+    if (type === 'frames') {
+      photoWall();
+      return;
+    }
+    const later = type === 'drawer';
+    const photos = later ? R.later(state) : R.kept(state);
+    const displayed = new Set(R.displayed(state).map(photo => photo.id));
+    const heading = later ? 'Review tomorrow.' : 'Keep drawer';
+    const summary = later
+      ? 'Saved for tomorrow’s review. You can bring a photo back now.'
+      : photos.length + ' saved ' + (photos.length === 1 ? 'photo' : 'photos');
+    const empty = later
+      ? 'Drag a photo onto the purple FOR LATER drawer. It will return for review on a following day.'
+      : 'Drag a photo onto the green KEEP drawer. Photos dropped onto DISPLAY are saved here too.';
+    show(`${later ? '<span class="kicker">FOR LATER DRAWER</span>' : ''}
+      <h2 class="modal-title">${heading}</h2><p class="modal-desc">${summary}</p>
+      ${later ? '' : '<a class="drawer-find" href="../shiying-visual-canvas/en/?from=keep"><span aria-hidden="true">⌕</span><strong>Find a photo</strong><span class="drawer-find-detail">Visual Canvas</span></a>'}
+      ${photos.length ? `<div class="photo-grid">${photos.map(photo => {
+        const data = R.sample(photo.sampleId);
+        const shown = displayed.has(photo.id);
+        const action = later ? 'Review now' : state.favourite === photo.id ? 'In the main frame' : shown ? 'Show in main frame' : 'Save and display';
+        return `<article class="saved-photo"><img src="${esc(data.src)}" alt="${esc(data.title)}">
+          <strong>${esc(data.title)}</strong>${shown ? '<span class="display-badge">Saved + displayed</span>' : ''}
+          <button data-action="${later ? 'review-later' : 'choose-frame'}" data-id="${esc(photo.id)}">${action}</button></article>`;
+      }).join('')}</div>` : `<p class="empty-gallery">${empty}</p>`}
+      <p class="modal-note">Photos are sample content. No real album or cloud account is connected.</p>`);
+  }
   function bag(summary=false){const photos=R.bag(state),deleted=state.items.filter(p=>p.status==='deleted'),n=R.current(state);show(`<span class="kicker">${summary?'FINISH YOUR RESET':'YOUR VACUUM BAG'}</span><h2 class="modal-title">One last look.</h2><p class="modal-desc">These photos are in the bag, not deleted yet. Restore anything you want to keep. Loose paper cleaned from the floor is just scene clutter, not a photograph.</p>${photos.length?`<div class="photo-grid">${photos.map(p=>{const d=R.sample(p.sampleId);return `<article class="saved-photo"><img src="${d.src}" alt="${esc(d.title)}"><strong>${esc(d.title)}</strong><button data-action="restore-photo" data-id="${p.id}" data-summary="${summary?'yes':'no'}">Restore to the floor</button></article>`;}).join('')}</div>`:'<p class="modal-desc">No photos in the bag. You do not have to delete any to finish.</p>'}${summary?`<div class="stats-row"><div><strong>${n.keep}</strong><span>KEPT IN ALBUM</span></div><div><strong>${n.later}</strong><span>FOR LATER</span></div><div><strong>${n.bag}</strong><span>IN THE BAG</span></div></div><div class="modal-actions"><button class="action-button" data-action="confirm-finish" ${n.floor+n.dust?'disabled':''}>${photos.length?'Delete '+photos.length+' & finish':'Finish reset'} <span>→</span></button><button class="text-button" data-action="close-modal">Back to my room</button></div>${n.floor+n.dust?'<p class="modal-note">A photo is back on the floor. Put it away before finishing.</p>':''}`:''}${deleted.length?`<details><summary class="modal-note">Previously deleted demo photos (${deleted.length})</summary><div class="photo-grid">${deleted.map(p=>{const d=R.sample(p.sampleId);return `<article class="saved-photo"><img src="${d.src}" alt="${esc(d.title)}"><strong>${esc(d.title)}</strong><button data-action="restore-photo" data-id="${p.id}">Restore to the floor</button></article>`;}).join('')}</div></details>`:''}<p class="modal-note">All deletions are reversible prototype actions. Your real photo library is never affected.</p>`);}
-  function result(gain=0){const n=R.current(state);show(`<span class="kicker">DAY ${String(state.day).padStart(2,'0')} / A LITTLE CLEARER</span><h2 class="modal-title">Your room is tidy.</h2><p class="modal-desc">Your kept photos, favourite frame and decorations stay here for tomorrow.</p><div class="stats-row"><div><strong>${n.keep}</strong><span>IN YOUR ALBUM</span></div><div><strong>${n.later}</strong><span>FOR LATER</span></div><div><strong>${n.deleted}</strong><span>DELETED IN DEMO</span></div></div><div class="xp-summary">${gain?'+'+gain+' XP completion bonus · ':''}${state.xp} XP total · Level ${R.level(state)}<br>${unlocked().length} decorations ready to collect · Friends rank #${R.ranking(state).findIndex(p=>p.you)+1}</div><div class="modal-actions"><button class="action-button pink" data-action="collection">Open decor delivery <span>✦</span></button><button class="text-button" data-action="next-day">Try the next day →</button><button class="text-button" data-action="close-modal">Stay in my room</button></div>`);}
+  function result(gain=0){const n=R.current(state);show(`<span class="kicker">DAY ${String(state.day).padStart(2,'0')} / A LITTLE CLEARER</span><h2 class="modal-title">Your room is tidy.</h2><p class="modal-desc">Your kept photos, favourite frame and decorations stay here for tomorrow.</p><div class="stats-row"><div><strong>${n.keep}</strong><span>IN YOUR ALBUM</span></div><div><strong>${n.later}</strong><span>FOR LATER</span></div><div><strong>${n.deleted}</strong><span>DELETED IN DEMO</span></div></div><div class="xp-summary">${gain?'+'+gain+' XP completion bonus · ':''}${state.xp} XP total · Level ${R.level(state)}<br>${unlocked().length} decorations ready to collect · Friends rank #${R.ranking(state).findIndex(p=>p.you)+1}</div><div class="modal-actions"><a class="action-button" href="${journalUrl()}">Today’s photo journal</a><button class="action-button pink" data-action="collection">Open decor delivery <span>✦</span></button><button class="text-button" data-action="next-day">Try the next day →</button><button class="text-button" data-action="close-modal">Stay in my room</button></div>`);}
   function friends(){show(`<span class="kicker">FRIENDS BOARD / DEMO DATA</span><h2 class="modal-title">A little progress, together.</h2><p class="modal-desc">Ranked by review XP, never by how many photos you delete. These friends and their progress are fictional.</p>${state.rankVisible?R.ranking(state).map((p,i)=>`<div class="leader-row ${p.you?'you':''}"><span>${String(i+1).padStart(2,'0')}</span><span class="avatar" style="--avatar:${p.colour}">${p.name[0]}</span><span>${p.name}<small>${p.you?'YOUR PROGRESS':'DEMO FRIEND'}</small></span><strong>${p.xp} XP</strong></div>`).join(''):'<p class="modal-desc">Your friends board is hidden. Your room still grows at your own pace.</p>'}<div class="modal-actions"><button class="text-button" data-action="toggle-rank">${state.rankVisible?'Hide':'Show'} friends board</button></div><p class="modal-note">Missing a day does not reduce your level or remove your decorations.</p>`);}
   function projector(){if(!state.styles.projector){collection();return;}slideIndex=0;show('<span class="kicker">YOUR SLIDE PROJECTOR</span><h2 class="modal-title">Some moments worth keeping.</h2><div class="projector-screen" id="projector-screen"></div><div class="slide-controls"><button data-action="slide-prev">← Previous</button><span id="slide-count"></span><button data-action="slide-next">Next →</button></div><p class="modal-note">Only photographs you chose to keep appear here. The slideshow changes every 4 seconds.</p>');paintSlide();slideTimer=setInterval(()=>{slideIndex++;paintSlide();},4000);}
   function paintSlide(){const list=R.kept(state);if(!$('#projector-screen'))return;if(!list.length){$('#projector-screen').innerHTML='<p>Keep a photo in your album<br>to see it on the screen.</p>';$('#slide-count').textContent='0 photos';return;}slideIndex=(slideIndex+list.length)%list.length;const p=list[slideIndex],d=R.sample(p.sampleId);$('#projector-screen').innerHTML=`<img src="${d.src}" alt="${esc(d.title)}">`;$('#slide-count').textContent=slideIndex+1+' / '+list.length;}
@@ -65,9 +209,34 @@
   document.addEventListener('click',e=>{const el=e.target.closest('[data-action]');if(!el||el.disabled)return;const a=el.dataset.action,id=el.dataset.id;
     if(a==='room-home'){close();clearFocus();renderPhotos();resetHint();}
     else if(a==='mobile-bag-photo'){if(focused)perform(focused,'bag');}
-    else if(a==='mobile-menu')show('<span class="kicker">PHOTO CABIN</span><h2 class="modal-title">Your little space.</h2><div class="mobile-menu-list"><button data-action="help">How to play</button><button data-action="next-day">Try the next day</button><button data-action="skip-day">Skip a day</button><button data-action="overflow">Try a full drawer</button><button data-action="restart">Start over</button><button data-action="credits">Credits</button></div><p class="modal-note">Sample photos and simulated days. Your real photo library is not connected.</p>');
+    else if(a==='mobile-menu')show('<span class="kicker">PHOTO CABIN</span><h2 class="modal-title">Your little space.</h2><div class="mobile-menu-list"><button data-action="help">How to play</button><button data-action="saved-gallery">Saved photos</button><button data-action="next-day">Try the next day</button><button data-action="skip-day">Skip a day</button><button data-action="overflow">Try a full drawer</button><button data-action="restart">Start over</button><button data-action="credits">Credits</button></div><p class="modal-note">Sample photos and simulated days. Your real photo library is not connected.</p>');
     else if(a==='put-back'){clearFocus();renderPhotos();resetHint();}
-    else if(['album','frames','drawer'].includes(a)){if(focused){perform(focused,a==='drawer'?'later':a==='frames'?'frame':'keep');}else gallery(a==='drawer'?'drawer':a==='frames'?'frames':'album');}
+    else if(['album','frames','drawer'].includes(a)){if (focused) {
+      if (a === 'drawer') perform(focused, 'later');
+      else beginJournalSave(focused, a === 'frames' ? 'frame' : 'keep');
+    } else if (a === 'album') openKeepCanvas();
+    else gallery(a === 'drawer' ? 'drawer' : 'frames');}
+    else if (a === 'photo-wall') photoWall(id);
+    else if (a === 'wall-photo') openWallPhoto(id);
+    else if (a === 'edit-wall-note') openWallPhoto(id, true);
+    else if (a === 'feature-wall-photo' && displayedPhoto(id)) {
+      R.favourite(state, id);
+      save();
+      update();
+      openWallPhoto(id);
+      toast('Shown in the main frame.');
+    }
+    else if (a === 'share-wall-photo') {
+      const photo = displayedPhoto(id);
+      const share = $('#wall-share');
+      if (!photo || !share) return;
+      share.hidden = !share.hidden;
+      el.setAttribute('aria-expanded', String(!share.hidden));
+      if (!share.hidden && !share.dataset.prepared) {
+        share.dataset.prepared = 'true';
+        window.PhotoWallShare.prepare(share, $('#wall-detail-image'), R.sample(photo.sampleId).title, photo.note);
+      }
+    }
     else if(a==='collection')collection();
     else if(a==='place-decor')place(id);
     else if(a==='confirm-place'){try{R.install(state,id,Number(el.dataset.spot));placing=null;$('#placement-layer').hidden=true;save();update();toast(R.decor.find(d=>d.id===id).name+' placed in your room.');}catch(e){toast(e.message);}}
@@ -75,8 +244,9 @@
     else if(a==='undo'){if(R.undo(state)){clearFocus();save();update();toast('Last action undone. Repeating a photo does not earn extra XP today.');}}
     else if(a==='bag')bag();
     else if(a==='restore-photo'){R.restore(state,id);save();update();bag(el.dataset.summary==='yes');}
+    else if(a==='saved-gallery')gallery('album');
     else if(a==='finish'){if(state.completed.includes(state.day)&&!R.bag(state).length)result();else bag(true);}
-    else if(a==='confirm-finish'){const before=R.level(state);try{const gain=R.finish(state);save();update();result(gain);if(R.level(state)>before)toast('A new level! Open your decor delivery.');}catch(e){toast(e.message);}}
+    else if(a==='confirm-finish'){const before=R.level(state);try{const gain=R.finish(state);state.journalDate ??= new Date().toLocaleDateString('sv-SE');save();update();result(gain);window.location.assign?.(journalUrl());if(R.level(state)>before)toast('A new level! Open your decor delivery.');}catch(e){toast(e.message);}}
     else if(a==='choose-frame'){R.favourite(state,id);save();update();close();toast('Saved and displayed. Also in your Keep drawer.');}
     else if(a==='review-later'){R.reviewLater(state,id);save();update();close();toast('The photo is back in the room.');}
     else if(a==='next-day')advance();
@@ -99,13 +269,43 @@
     else if(a==='confirm-restart'){try{stopVac();clearInterval(slideTimer);clearTimeout(rankTimer);localStorage.removeItem(KEY);window.location.reload();}catch(e){toast('Could not clear this demo. Please allow site storage and try again.');}}
     else if(a==='credits')show('<span class="kicker">PHOTO & TYPE CREDITS</span><h2 class="modal-title">Prototype materials</h2><p class="modal-desc">Sixteen real photographs are reused from this project’s existing Unsplash sample library. Eight phone screenshots are fictional sample graphics. The room, furniture and interfaces are original code-drawn graphics informed by the supplied isometric-room and bright pixel-game references.</p><p class="modal-note">Photo source IDs: photo-1494790108377-be9c29b29330; photo-1509042239860-f550ce710b93; photo-1502602898657-3e91760cbb34; photo-1491841550275-ad7854e35ca6; photo-1507525428034-b723cf961d3e; photo-1506794778202-cad84cf45f1d; photo-1497215728101-856f4ea42174; photo-1519681393784-d120267933ba; photo-1504674900247-0877df9cc836; photo-1441974231531-c6227db76b6e; photo-1534528741775-53994a69daeb; photo-1565299624946-b28f40a0ae38; photo-1551024709-8f23befc6f87; photo-1472214103451-9374bd1c798e; photo-1513151233558-d860c5398176; photo-1490750967868-88aa4486c946.</p><p class="modal-note">Typeface: DejaVu Sans. Its licence is included with the prototype. Categories, previous progress and friends are demo data. No user photos are uploaded.</p>');
   });
-  document.addEventListener('keydown',e=>{if(e.key==='Escape'){stopVac();if(placing){placing=null;$('#placement-layer').hidden=true;}else{clearFocus();renderPhotos();}return;}if(modal.open||placing||e.ctrlKey||e.metaKey||e.altKey)return;const key=e.key.toLowerCase();if(key==='z'){e.preventDefault();if(R.undo(state)){clearFocus();save();update();}}else if(key==='c'){e.preventDefault();if(state.debris[0]){R.clean(state,state.debris[0].id);save();update();}}else if(focused&&['k','l','d'].includes(key)){e.preventDefault();perform(focused,{k:'keep',l:'later',d:'bag'}[key]);}});
+  document.addEventListener('submit', event => {
+    if (event.target.id === 'cabin-journal-save') {
+      event.preventDefault();
+      const {id, destination} = event.target.dataset;
+      const note = $('#cabin-memory').value.trim().slice(0, 300);
+      close();
+      perform(id, destination, note);
+      return;
+    }
+    if (event.target.id !== 'wall-note-form') return;
+    event.preventDefault();
+    const photo = displayedPhoto(event.target.dataset.id);
+    if (!photo) return;
+    const previous = photo.note;
+    const note = $('#wall-note').value.trim().slice(0, 280);
+    if (note) photo.note = note;
+    else delete photo.note;
+    if (!save()) {
+      if (previous === undefined) delete photo.note;
+      else photo.note = previous;
+      $('#wall-note-status').textContent = 'The note could not be saved. Try again.';
+      return;
+    }
+    openWallPhoto(photo.id);
+    toast(note ? 'Note saved.' : 'Note removed.');
+  });
+  document.addEventListener('keydown',e=>{if(e.key==='Escape'){stopVac();if(placing){placing=null;$('#placement-layer').hidden=true;}else{clearFocus();renderPhotos();}return;}if(modal.open||placing||e.ctrlKey||e.metaKey||e.altKey)return;const key=e.key.toLowerCase();if(key==='z'){e.preventDefault();if(R.undo(state)){clearFocus();save();update();}}else if(key==='c'){e.preventDefault();if(state.debris[0]){R.clean(state,state.debris[0].id);save();update();}}else if(focused&&['k','l','d'].includes(key)){e.preventDefault();if(key==='k')beginJournalSave(focused,'keep');else perform(focused,key==='l'?'later':'bag');}});
   document.addEventListener('visibilitychange',()=>{if(document.hidden){stopVac();save();}});
   RoomArt.start($('#room-art'),()=>state);update();
-  if (window.location?.search && new URLSearchParams(window.location.search).get('open') === 'drawer') {
+  if (window.location?.search) {
     const roomUrl = new URL(window.location.href);
-    roomUrl.searchParams.delete('open');
-    window.history.replaceState(null, '', roomUrl);
-    gallery('album');
+    const open = roomUrl.searchParams.get('open');
+    if (open === 'drawer' || open === 'result') {
+      roomUrl.searchParams.delete('open');
+      window.history.replaceState(null, '', roomUrl);
+      if (open === 'drawer') gallery('album');
+      if (open === 'result' && state.completed.includes(state.day)) result();
+    }
   }
 })();

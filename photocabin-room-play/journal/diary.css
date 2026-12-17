@@ -1,0 +1,19 @@
+.cabin-diary-nav { display: flex; justify-content: space-between; }
+.cabin-diary-nav .brand { display: flex; text-decoration: none; }
+.diary-return { min-height: 44px; display: grid; align-items: center; font-size: 14px; white-space: nowrap; }
+.journal-image img.soft { filter: blur(2px); }
+.journal-image img { object-fit: contain; background: #f3eee3; }
+@media(max-width:720px) {
+  .journal-stage .diary-book { height: 650px; }
+  .journal-stage .journal-photo { width: 39%; }
+  .journal-photo textarea { font-size: 16px; line-height: 1.3; height: 65px; }
+  .journal-stage .journal-image img { height: clamp(78px,27vw,145px); }
+  .journal-top { flex-wrap: wrap; gap: 10px; }
+  .journal-controls { flex-wrap: wrap; }
+  .journal-controls button { min-height: 44px; }
+}
+
+@media (max-width: 400px) {
+  .journal-stage .journal-head input { font-size: clamp(18px,5.5vw,22px); }
+  .journal-stage .journal-right-head { top: 98px; left: 11%; right: auto; }
+}

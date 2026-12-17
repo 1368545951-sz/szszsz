@@ -1,0 +1,13 @@
+.from-keep-drawer header nav a:not(#keepDrawerPhotos):not(#keepDrawerBack) { display: none; }
+.from-keep-drawer header nav a { font-size: 13px; white-space: nowrap; }
+.from-keep-drawer header nav a::after { content: none; }
+.from-keep-drawer #keepDrawerPhotos { background: var(--wall); }
+@media (max-width: 700px) {
+  .from-keep-drawer header { gap: 6px; padding-inline: 9px; }
+  .from-keep-drawer .brand { font-size: 20px; padding-left: 31px; }
+  .from-keep-drawer .brand::before { width: 23px; height: 23px; }
+  .from-keep-drawer header nav { gap: 4px; }
+  .from-keep-drawer header nav a { min-width: 0; padding: 5px; font-size: 10px; }
+  .from-keep-drawer #themeBtn { display: none; }
+  .from-keep-drawer #helpBtn { width: 30px; min-width: 30px; padding: 0; }
+}
