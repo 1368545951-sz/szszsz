@@ -38,7 +38,7 @@ addRef=function(id,aspect){
  const before=state.refs.length;
  originalAddRef(id,aspect);
  if(state.refs.length===before)return;
- notify(detailLabels[aspect]+' reference added. '+topIds.length+' related photos highlighted.');
+ if (!document.body.classList.contains('from-keep-drawer')) notify(detailLabels[aspect]+' reference added. '+topIds.length+' related photos highlighted.');
  const results=topIds.map(id=>nodes.get(id));
  results.forEach(node=>{node.classList.remove('result-arriving');void node.offsetWidth;node.classList.add('result-arriving');});
  clearTimeout(addRef.pulseTimer);

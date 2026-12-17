@@ -296,6 +296,15 @@
     toast(note ? 'Note saved.' : 'Note removed.');
   });
   document.addEventListener('keydown',e=>{if(e.key==='Escape'){stopVac();if(placing){placing=null;$('#placement-layer').hidden=true;}else{clearFocus();renderPhotos();}return;}if(modal.open||placing||e.ctrlKey||e.metaKey||e.altKey)return;const key=e.key.toLowerCase();if(key==='z'){e.preventDefault();if(R.undo(state)){clearFocus();save();update();}}else if(key==='c'){e.preventDefault();if(state.debris[0]){R.clean(state,state.debris[0].id);save();update();}}else if(focused&&['k','l','d'].includes(key)){e.preventDefault();if(key==='k')beginJournalSave(focused,'keep');else perform(focused,key==='l'?'later':'bag');}});
+  // A journal edit or restart must survive browser Back and other open tabs.
+  function refreshRoom(){
+    try {
+      const raw = localStorage.getItem(KEY);
+      if (raw !== JSON.stringify(state)) window.location.reload();
+    } catch {}
+  }
+  window.addEventListener('pageshow',event=>{if(event.persisted)refreshRoom();});
+  window.addEventListener('storage',event=>{if(event.key===KEY)refreshRoom();});
   document.addEventListener('visibilitychange',()=>{if(document.hidden){stopVac();save();}});
   RoomArt.start($('#room-art'),()=>state);update();
   if (window.location?.search) {
