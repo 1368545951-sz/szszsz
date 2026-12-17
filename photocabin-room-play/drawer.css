@@ -1,0 +1,19 @@
+.drawer-find {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 52px;
+  margin: 12px 0 18px;
+  padding: 9px 13px;
+  border: 2px solid #23775a;
+  border-radius: 12px;
+  background: #d0f0d7;
+  color: #263e33;
+  box-shadow: 2px 3px 0 #486f4429;
+}
+.drawer-find:hover { background: #bfe7c9; }
+.drawer-find > span:first-child { font-size: 25px; line-height: 1; }
+.drawer-find-detail { margin-left: auto; font-size: 12px; }
+@media (max-width: 700px) {
+  .drawer-find { margin-bottom: 14px; font-size: 14px; }
+}
