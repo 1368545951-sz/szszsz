@@ -1,7 +1,7 @@
 <!doctype html>
-<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>拾影 · 视觉画布</title><meta name="description" content="通过视觉线索渐进查找照片的交互实验。"><link rel="stylesheet" href="canvas.css"></head>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Photo Cabin · 视觉画布</title><meta name="description" content="通过视觉线索渐进查找照片的交互实验。"><link rel="stylesheet" href="canvas.css"><link rel="stylesheet" href="cabin-theme.css?v=20261217-cabin1"><meta name="theme-color" content="#fff06b"></head>
 <body>
-<header><a class="brand" href="#" aria-label="拾影，返回总览">拾影<span>SHIYING / 03</span></a><nav><button id="helpBtn">操作说明</button><a href="https://shiying-recall-test.purple-pin-1706.chatgpt.site/" target="_blank" rel="noopener">上一版 ↗</a><button id="themeBtn" aria-label="切换深浅背景">◐</button></nav></header>
+<header><a class="brand" href="#" aria-label="Photo Cabin，返回总览">photocabin<span>视觉画布 / 寻找</span></a><nav><button id="helpBtn">操作说明</button><a href="en/" target="_blank" rel="noopener">English version</a><button id="themeBtn" aria-label="切换深浅背景">◐</button></nav></header>
 <main id="viewport" aria-label="可拖动和缩放的照片画布" tabindex="0">
  <div id="world"><svg id="links" viewBox="0 0 2800 1800" aria-hidden="true"></svg><div id="photos"></div><div id="fieldLabels" aria-hidden="true"></div></div>
  <div id="selectionRect" hidden></div>
@@ -21,5 +21,5 @@
 <dialog id="helpDialog"><button class="close" data-close aria-label="关闭操作说明">×</button><span class="eyebrow">INTERACTION NOTES</span><h2>操作说明</h2><ol><li>拖动空白区域平移，滚轮或右下角按钮缩放。</li><li>把照片拖到下方参考区，相关影像会突出，其他影像仍留在画布上。</li><li>点开照片，拖动四个控点，分别借用颜色、背景、主体或构图。也可以直接点控点添加。</li><li>参考缩略图的「＋／−」可切换接近或远离这类特征；× 移除线索。文字条件可点按调整。</li><li>「空间／序列」只改变浏览布局，不会清空已确认的线索。</li></ol><p class="disclosure">这是118张照片的交互实验。检索依据人工视觉标签，不是实时 AI；没有给目标照片额外加分。淡出不代表删除，素材选择不会改动原文件。大量照片下的准确率与性能尚未验证。</p><button id="helpStart" class="plain-cta">开始使用 ↗</button></dialog>
 <dialog id="savedDialog"><button class="close" data-close aria-label="关闭素材">×</button><span class="eyebrow">SELECTION</span><h2>已选素材 <span id="savedTotal">0</span></h2><div id="savedGrid"></div><p class="disclosure">只记录本次选片，不会删除或整理原文件。</p></dialog>
 <dialog id="sourceDialog"><button class="close" data-close aria-label="关闭影像信息">×</button><span class="eyebrow">PHOTO INFORMATION</span><h2 id="sourceTitle"></h2><div id="sourceTags"></div><a id="sourceLink" target="_blank" rel="noopener">查看来源 ↗</a></dialog>
-<script src="base-tags.js"></script><script src="base-sources.js"></script><script src="recall-data.js"></script><script src="engine.js"></script><script src="canvas.js"></script>
+<script src="base-tags.js"></script><script src="base-sources.js"></script><script src="recall-data.js"></script><script src="engine.js"></script><script src="canvas.js?v=20261217-cabin1"></script>
 </body></html>
