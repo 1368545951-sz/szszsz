@@ -2,7 +2,19 @@
   let canvas,ctx,get,last=0,dragging=false;const cache={};
   const ink='#34312d';
   const scale=()=>[0.72,0.64,0.56][get?Room.roomTier(get()):0];
-  const q=(u,v,z=0)=>({x:600+(u-v)*.5*scale(),y:350+((u+v)*.26-z)*scale()});
+  // A steeper phone view uses the full screen width while retaining the
+  // same world positions, including any photos manually moved by the player.
+  const phone=window.matchMedia?.('(max-width:700px)');
+  const desktop={x:.5,y:.26,z:1,base:350};
+  const phoneViews=[720,928,1064].map((span,i)=>{
+    const height=[295,260,242][i];
+    return {x:[548,571,588][i]/span, y:(884-height)/(span*2), z:height/220, base:height+22};
+  });
+  const view=()=>phone?.matches?phoneViews[get?Room.roomTier(get()):0]:desktop;
+  function q(u,v,z=0){
+    const c=view(), k=scale();
+    return {x:600+(u-v)*c.x*k,y:c.base+((u+v)*c.y-z*c.z)*k};
+  }
   const baseAnchors={sofa:[[655,50],[70,590],[230,35]],projector:[[410,140],[110,530],[810,320]],printer:[[370,110],[70,430],[830,370]],lamp:[[920,100],[100,850],[100,100]],shelf:[[0,280],[0,450],[0,710]]};
   function roomAnchors(){const tier=get?Room.roomTier(get()):0;const out=Object.fromEntries(Object.entries(baseAnchors).map(([k,v])=>[k,v.map(a=>[...a])]));if(tier>=1){for(const k of ['projector','printer','lamp'])out[k].push([1030,90],[90,1030]);out.sofa.push([1070,1050],[80,1190]);out.shelf.push([0,1200]);}if(tier>=2){for(const k of ['projector','printer','lamp'])out[k].push([1630,160],[160,1630]);out.sofa.push([1540,1400],[450,1650]);out.shelf.push([0,1660]);}return out;}
   function poly(ps,fill,stroke=ink,width=3){ctx.beginPath();ps.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));ctx.closePath();ctx.fillStyle=fill;ctx.fill();if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=width;ctx.lineJoin='round';ctx.stroke();}}
@@ -11,7 +23,7 @@
   function path(ps,c=ink,width=2){ctx.beginPath();ps.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));ctx.strokeStyle=c;ctx.lineWidth=width;ctx.stroke();}
   function text(t,x,y,size=13,c=ink){ctx.fillStyle=c;ctx.font=`bold ${size}px monospace`;ctx.fillText(t,x,y);}
   function wall(side,pos,z,w,h,fill,stroke=ink,width=3){const p=(a,b)=>side==='left'?q(0,a,b):q(a,0,b);poly([p(pos,z),p(pos+w,z),p(pos+w,z+h),p(pos,z+h)],fill,stroke,width);}
-  function wallImage(side,pos,z,w,h,photo){const sam=Room.sample(photo.sampleId);let im=cache[sam.id];if(!im){im=new Image();im.src=sam.src;cache[sam.id]=im;}if(im.complete&&im.naturalWidth){const origin=side==='left'?q(0,pos+w,z+h):q(pos,0,z+h);ctx.save();ctx.transform(.5*scale(),(side==='left'?-.26:.26)*scale(),0,scale(),origin.x,origin.y);const fit=Math.max(w/im.width,h/im.height);ctx.beginPath();ctx.rect(0,0,w,h);ctx.clip();ctx.drawImage(im,(w-im.width*fit)/2,(h-im.height*fit)/2,im.width*fit,im.height*fit);ctx.restore();}}
+  function wallImage(side,pos,z,w,h,photo){const sam=Room.sample(photo.sampleId);let im=cache[sam.id];if(!im){im=new Image();im.src=sam.src;cache[sam.id]=im;}if(im.complete&&im.naturalWidth){const origin=side==='left'?q(0,pos+w,z+h):q(pos,0,z+h);ctx.save();const c=view();ctx.transform(c.x*scale(),(side==='left'?-1:1)*c.y*scale(),0,c.z*scale(),origin.x,origin.y);const fit=Math.max(w/im.width,h/im.height);ctx.beginPath();ctx.rect(0,0,w,h);ctx.clip();ctx.drawImage(im,(w-im.width*fit)/2,(h-im.height*fit)/2,im.width*fit,im.height*fit);ctx.restore();}}
   function frame(side,pos,z,w,h,photo,col,hint){wall(side,pos,z,w,h,'#e8b06d');wall(side,pos+7,z+6,w-14,h-12,col||'#ffdc78');wall(side,pos+15,z+13,w-30,h-26,'#fff3ca');if(photo)wallImage(side,pos+22,z+20,w-44,h-40,photo);else{wall(side,pos+26,z+25,w-52,h-50,'#bdd9bc',null);if(!hint)return;wall(side,pos+w*.5-30,z+h*.5-4,60,8,'#fff9df',null);
     wall(side,pos+w*.5-8,z+h*.5-15,16,30,'#fff9df',null);}}
   function plant(u,v,z=0,scale=1){const p=q(u,v,z);ctx.save();ctx.translate(p.x,p.y);ctx.scale(scale,scale);poly([{x:-20,y:-2},{x:22,y:-2},{x:15,y:32},{x:-13,y:32}],'#e9a24b');poly([{x:-24,y:-6},{x:25,y:-6},{x:23,y:3},{x:-22,y:3}],'#ffc86c');path([{x:0,y:-4},{x:2,y:-62}],'#2d7357',4);for(const [x,y,flip] of [[-22,-28,-1],[24,-45,1],[-20,-62,-1],[15,-77,1],[0,-90,1]]){poly([{x:1,y:y+15},{x:x-16*flip,y:y+4},{x:x-11*flip,y:y-15},{x:x+10*flip,y:y-21},{x:x+19*flip,y:y-8},{x:x+13*flip,y:y+5}],'#35ae73',ink,2);path([{x:1,y:y+15},{x:x,y:y-5}],'#b6e29a',2);}ctx.restore();}
@@ -111,5 +123,5 @@
     // Outline caps complete the doll-house structure.
     path([q(0,size),q(0,size,wallHeight),q(0,0,wallHeight),q(size,0,wallHeight),q(size,0)],ink,4);
   }
-  window.RoomArt={zones,wallPhotos,setDragging(on){dragging=on&&!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;},point:q,get anchors(){return roomAnchors();},start(el,provider){canvas=el;ctx=el.getContext('2d');get=provider;requestAnimationFrame(draw);},inverse(x,y){const a=(x-600)/(.5*scale()),b=(y-350)/(.26*scale());return {u:(a+b)/2,v:(b-a)/2};}};
+  window.RoomArt={zones,wallPhotos,setDragging(on){dragging=on&&!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;},point:q,get anchors(){return roomAnchors();},start(el,provider){canvas=el;ctx=el.getContext('2d');get=provider;requestAnimationFrame(draw);},inverse(x,y){const c=view(),a=(x-600)/(c.x*scale()),b=(y-c.base)/(c.y*scale());return {u:(a+b)/2,v:(b-a)/2};}};
 })();
