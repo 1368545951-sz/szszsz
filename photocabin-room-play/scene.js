@@ -2,13 +2,17 @@
   let canvas,ctx,get,last=0,dragging=false;const cache={};
   const ink='#34312d';
   const scale=()=>[0.72,0.64,0.56][get?Room.roomTier(get()):0];
-  // A steeper phone view uses the full screen width while retaining the
-  // same world positions, including any photos manually moved by the player.
+  // A fixed phone viewport keeps the edges at 30 degrees on screen.
+  // The CSS stage is 100:93 while the drawing and hit-test grid is 1200:940.
   const phone=window.matchMedia?.('(max-width:700px)');
   const desktop={x:.5,y:.26,z:1,base:350};
+  const phoneSlope=Math.tan(Math.PI/6)*940/(1200*.93);
   const phoneViews=[720,928,1064].map((span,i)=>{
-    const height=[295,260,242][i];
-    return {x:[548,571,588][i]/span, y:(884-height)/(span*2), z:height/220, base:height+22};
+    const x=[548,571,588][i]/span;
+    const y=x*phoneSlope;
+    const height=[340,317,300][i];
+    const top=(940-2*y*span-height-24)/2;
+    return {x,y,z:height/220,base:height+top};
   });
   const view=()=>phone?.matches?phoneViews[get?Room.roomTier(get()):0]:desktop;
   function q(u,v,z=0){
