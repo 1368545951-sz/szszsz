@@ -17,3 +17,78 @@
   .journal-stage .journal-head input { font-size: clamp(18px,5.5vw,22px); }
   .journal-stage .journal-right-head { top: 98px; left: 11%; right: auto; }
 }
+
+/* The cabin edition of the journal uses the room's palette and frame emblem. */
+:root {
+  --yellow:#fff06a;
+  --ink:#354f45;
+  --paper:#fffaf0;
+  --green:#357358;
+  --pink:#ec95ad;
+  --red:#e36546;
+  --blue:#527cac;
+  --wood:#99804b;
+  --cream:#fff9df;
+}
+body { background:var(--yellow); }
+.cabin-diary-nav.topbar { min-height:80px; height:auto; padding-block:16px; }
+.cabin-diary-nav a { color:var(--ink); text-decoration:none; }
+.cabin-diary-nav .brand { font-weight:600; letter-spacing:-1.1px; font-size:25px; gap:9px; }
+.brand small { font-size:8px; letter-spacing:1.5px; }
+.cabin-mark {
+  width:30px; height:30px; background:#fff4b0; border:2px solid var(--ink);
+  box-shadow:inset 0 0 0 4px #80c8a7, inset 0 0 0 6px #fff9df, inset 0 0 0 8px #e9ae65, 3px 3px 0 #d1b652;
+}
+.diary-return,.journal-controls button,.pager button {
+  border:1px solid var(--wood); border-radius:12px; min-height:44px;
+  background:var(--cream); color:var(--ink); padding:0 14px; font-weight:600;
+}
+.journal-stage { background:var(--yellow); padding-top:8px; }
+.journal-stage:before { display:none; }
+.journal-stage .journal-top { margin-bottom:18px; }
+.journal-stage .journal-heading { font-weight:700; font-size:14px; line-height:1.45; }
+.journal-heading span { font-size:12px!important; font-weight:400; }
+.journal-stage .journal-controls { gap:9px; }
+.journal-controls button { font-size:13px; border:1px solid var(--wood); padding:0 16px; }
+.journal-controls button[data-daynote-share] { background:#d0f0d7; border-color:#448466; }
+.journal-controls button.primary,.daynote-actions-dialog .primary {
+  background:var(--ink); color:var(--cream); border:1px solid var(--ink);
+  box-shadow:none; border-radius:12px; gap:9px;
+}
+.journal-controls button:active,.pager button:active,.diary-return:active { transform:translateY(2px); }
+.journal-stage .diary-book {
+  border-radius:14px; border:1px solid #b48a4d;
+  box-shadow:0 4px 0 #f8dfa1,0 5px 0 #bd914d,0 8px 0 #ffedb3,0 9px 0 #bf934f,0 15px 18px #75522320;
+}
+.journal-head b { border-color:#83c7a1; }
+.journal-head input,.journal-photo textarea,.image-no { color:var(--ink); }
+.journal-date,.journal-foot,.photo-card-meta,.journal-tip,.sticker-tools span,.saved-state { color:#536552; }
+.journal-photo { border-radius:3px; box-shadow:1px 4px 10px #64402227; }
+.journal-photo textarea::placeholder { color:#808579; }
+.journal-photo .tape { background:#99dbb9ce; }
+.journal-photo:nth-of-type(2n) .tape { background:#f7b6c9bf; }
+.journal-photo:nth-of-type(3) .tape { background:#cbb5f2be; }
+.journal-photo:nth-of-type(4) .tape { background:#f4cd68b8; }
+.journal-bottom { margin-top:32px; }
+.sticker-tools { flex-wrap:wrap; background:var(--cream); border:1px solid var(--wood); border-radius:14px; padding:5px 10px; }
+.sticker-tools span,.journal-tip,.pager { font-size:12px; }
+.sticker-tools .remove-sticker { font-size:11px; margin:0; }
+.pager button { min-width:44px; padding:0; }
+.daynote-actions-dialog { background:var(--cream); color:var(--ink); border-radius:15px; }
+.daynote-actions-dialog a { color:var(--green); }
+@media (max-width:720px) {
+  .journal-stage { margin:0; padding:6px 14px 32px; }
+  .journal-stage .journal-top { gap:9px; }
+  .journal-top .journal-heading { display:flex; align-items:center; justify-content:space-between; width:100%; font-size:12px; }
+  .journal-heading br { display:none; }
+  .journal-heading span { font-size:11px!important; }
+  .journal-stage .journal-controls { width:100%; gap:6px; }
+  .journal-controls button,.journal-controls button.primary { flex:1; white-space:nowrap; padding:0 5px; font-size:12px; gap:4px; }
+  .journal-controls button.primary { flex:1.4; }
+  .journal-stage .journal-right-head { left:11%; right:auto; top:97px; }
+  .journal-bottom { gap:12px; }
+  .sticker-tools { gap:6px; }
+  .sticker-tools button { min-height:36px; min-width:34px; }
+  .sticker-tools button:nth-of-type(4) { min-height:28px; }
+}
+.journal-controls button[data-daynote-share] { text-decoration:none; }

@@ -75,10 +75,10 @@
         const rowHeights=[];
         for(let k=0;k<batch.length;k+=2) rowHeights.push(420+Math.max(notes[k].length,notes[k+1]?.length||0)*32);
         c.height=top+rowHeights.reduce((a,b)=>a+b+28,0)+80;
-        ctx.fillStyle='#f3f137';ctx.fillRect(0,0,c.width,c.height);
-        ctx.fillStyle='#fffef9';ctx.fillRect(28,28,c.width-56,c.height-56);
-        ctx.fillStyle='#2549ef';ctx.font='18px Arial, sans-serif';ctx.fillText('DAYNOTE / '+(snapshot.date||''),65,72);
-        ctx.fillStyle='#21221c';ctx.font='bold 42px Arial, sans-serif';title.forEach((line,k)=>ctx.fillText(line,65,127+k*52));
+        ctx.fillStyle='#fff06a';ctx.fillRect(0,0,c.width,c.height);
+        ctx.fillStyle='#fffaf0';ctx.fillRect(28,28,c.width-56,c.height-56);
+        ctx.fillStyle='#34735b';ctx.font='18px Arial, sans-serif';ctx.fillText('PHOTO CABIN / '+(snapshot.date||''),65,72);
+        ctx.fillStyle='#354f45';ctx.font='bold 42px Arial, sans-serif';title.forEach((line,k)=>ctx.fillText(line,65,127+k*52));
         let y=top;
         for(let row=0;row<rowHeights.length;row++) {
           for(let col=0;col<2;col++) {
@@ -86,7 +86,7 @@
             const x=65+col*550, im=photos[k], scale=Math.min(500/im.naturalWidth,320/im.naturalHeight);
             ctx.fillStyle='#f1eee6';ctx.fillRect(x,y,500,320);
             ctx.drawImage(im,x+(500-im.naturalWidth*scale)/2,y+(320-im.naturalHeight*scale)/2,im.naturalWidth*scale,im.naturalHeight*scale);
-            ctx.fillStyle='#21221c';ctx.font='24px Arial, sans-serif';notes[k].forEach((line,n)=>ctx.fillText(line,x+10,y+360+n*32));
+            ctx.fillStyle='#354f45';ctx.font='24px Arial, sans-serif';notes[k].forEach((line,n)=>ctx.fillText(line,x+10,y+360+n*32));
             ctx.fillStyle='#77776b';ctx.font='17px Arial, sans-serif';ctx.fillText(batch[k].at||'',x+10,y+rowHeights[row]-16);
           }
           y+=rowHeights[row]+28;
@@ -118,7 +118,7 @@
     const controls=document.querySelector('.journal-controls');
     if(controls&&!controls.querySelector('[data-daynote-share]')) {
       const exportButton=controls.querySelector('[data-action="export"]');
-      if(exportButton){const b=button(t('Share to social media ↗','分享到社交媒体 ↗'),share);b.dataset.daynoteShare='';b.disabled=exportButton.disabled;exportButton.after(b);}
+      if(exportButton){const b=button(t('Share ↗','分享到社交媒体 ↗'),share);b.dataset.daynoteShare='';b.disabled=exportButton.disabled;exportButton.after(b);}
     }
     if(session.allowReset!==false&&controls&&!controls.querySelector('[data-daynote-reset]')) {
       const b=button(t('Clear & start over','清空并重新体验'),reset);b.dataset.daynoteReset='';b.classList.add('daynote-reset');controls.append(b);
