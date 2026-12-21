@@ -65,3 +65,18 @@
   .room-stage #vacuum-tool small {display:none}
   .room-stage #vacuum-tool>span {padding:3px 1px}
 }
+/* The pipe lifts off the parked machine and follows the pointer. */
+.room-stage #vacuum-tool {background:transparent;filter:none}
+.room-stage #vacuum-tool .vac-body {display:block;width:100%;height:78%;margin-bottom:3px}
+.room-stage #vacuum-tool.in-use .parked-hose {visibility:hidden}
+.room-stage #vacuum-tool.in-use .vac-body {animation:none}
+#hose-overlay #hose-path {fill:none;stroke:#273b45;stroke-width:13;stroke-dasharray:none;stroke-linecap:butt}
+#hose-overlay #hose-inner {fill:none;stroke:#a0c8cb;stroke-width:7;stroke-linecap:butt}
+@media(max-width:700px){
+  .room-stage #vacuum-tool {top:71%;height:23%}
+  .room-stage #vacuum-tool .vac-body {height:77%}
+}
+@media(max-width:360px){
+  .room-stage #vacuum-tool {height:22%}
+  .room-stage #vacuum-tool>span {font-size:7px}
+}
