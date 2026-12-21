@@ -1,0 +1,67 @@
+/* The unlocked actions have a dedicated row outside the scene. */
+.cabin-tools {
+  display:flex;
+  max-width:640px;
+  margin:4px auto 14px;
+  justify-content:center;
+  gap:10px;
+}
+.cabin-tools:not(:has(button:not([hidden]))) {display:none}
+.cabin-tools button {
+  position:static;
+  transform:none;
+  flex:1;
+  max-width:250px;
+  min-height:44px;
+  padding:9px 5px;
+  background:#fff9df;
+  border:1.5px solid #927a35;
+  border-radius:11px;
+  box-shadow:0 3px 0 #76560525;
+  color:#354f45;
+  font:700 13px/1.25 RoomSans, sans-serif;
+  z-index:auto;
+}
+.cabin-tools button:hover {background:#d0f0d7}
+.cabin-tools button:active {transform:translateY(2px)}
+.cabin-tools .printer-use {background:#ffe1cb}
+#drop-zones .zone-frame {stroke-width:2.5;fill-opacity:0}
+#drop-zones .zone-frame:is(:hover,:focus-visible,.drop-over) {stroke-width:5;fill-opacity:.25}
+.drag-targets-active #drop-zones .zone-frame {stroke-width:4;fill-opacity:.12}
+.drag-targets-active #drop-zones .zone-frame.drop-over {stroke-width:6;fill-opacity:.45}
+@media(min-width:701px) {
+  .room-stage .album-label {left:36%;top:9%}
+  .room-stage .drawer-label {left:64%;top:9%}
+  .room-stage .frame-label {
+    left:13%;top:calc(4% + 97px);width:auto;min-width:116px;height:auto;
+    padding:7px 10px;background:#f7d4e3;border:2px solid #b94170;
+    box-shadow:3px 4px 0 #514d3530;text-align:center;border-radius:8px;
+  }
+  .room-stage .frame-label b,.room-stage .frame-label .frame-sr {
+    display:block;position:static;transform:none;width:auto;padding:0;
+    border:0;background:transparent;color:#722b47;font-size:13px;line-height:1.4;
+  }
+  .room-stage .frame-label .frame-sr {font-size:11px}
+  .room-stage .frame-guide {top:4%;left:1%;width:24%;padding:7px 23px 7px 8px}
+  .room-stage .scene-title {display:none}
+  .room-stage .vacuum-cue {top:4%;right:1%;width:24%}
+  .room-stage .decor-parcel {top:77%;left:3%}
+  .room-stage .frame-guide b {font-size:10px}
+  .room-stage .frame-guide span {font-size:11px;line-height:1.25}
+  .room-stage .vacuum-cue span {font-size:11px}
+  .room-stage {min-width:min(100%,640px)}
+}
+@media(max-width:700px) {
+  .cabin-tools button {font-size:12px}
+  .room-stage .album-label,.room-stage .drawer-label,.room-stage .frame-label {top:calc(100% + 6px)!important}
+  .room-stage {margin-bottom:76px}
+  .room-stage .scene-title {top:1%}
+  .room-stage .scene-title h1 {font-size:clamp(16px,4.6vw,20px)}
+  .room-stage .decor-parcel {top:5%;left:auto;right:2%;max-width:29%;padding:6px;transform:rotate(3deg);animation:none}
+  .room-stage .decor-parcel>span {display:none}
+  .room-stage .decor-parcel small {line-height:1.3;margin-top:3px}
+  .room-stage #vacuum-tool {left:auto;right:0;top:72%;width:18%;height:21%}
+  .room-stage #vacuum-tool svg {height:68%}
+  .room-stage #vacuum-tool small {display:none}
+  .room-stage #vacuum-tool>span {padding:3px 1px}
+}
