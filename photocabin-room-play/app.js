@@ -1,6 +1,13 @@
 (() => {
   'use strict';const R=window.Room,$=q=>document.querySelector(q),KEY='photocabin-room-play-v1',esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   let state=R.fresh();try{const saved=JSON.parse(localStorage.getItem(KEY)||'null');if(saved?.version===2&&Array.isArray(saved.items))state=saved;}catch(e){}
+  // Only unreviewed examples switch to the new set. Old keeps and journals
+  // must continue to resolve to the original images.
+  for (const p of state.items) {
+    if (p.status !== 'floor' || p.credits?.length) continue;
+    const replacement=R.samples.find(s=>s.replaces===p.sampleId);
+    if (replacement) p.sampleId=replacement.id;
+  }
   R.syncWall(state);
   let focused=null,placing=null,zOrder=0,toastTimer,slideTimer,slideIndex=0;const animating=new Set(),modal=$('#modal'),stage=$('#room-stage');
   const vac={active:false,x:0,y:0,since:0,hover:null,last:null};
@@ -348,7 +355,7 @@
     else if(a==='close-modal')close();
     else if(a==='restart')show('<span class="kicker">DEMO CONTROLS</span><h2 class="modal-title">Clear everything & start again?</h2><p class="modal-desc">This resets only this prototype’s sample choices, favourites, room expansions, decor and progress to day 1 at 80 XP. Real photographs are not affected.</p><div class="modal-actions"><button class="action-button" data-action="confirm-restart">Restart demo</button><button class="text-button" data-action="close-modal">Cancel</button></div>');
     else if(a==='confirm-restart'){try{stopVac();clearInterval(slideTimer);clearTimeout(rankTimer);localStorage.removeItem(KEY);window.location.reload();}catch(e){toast('Could not clear this demo. Please allow site storage and try again.');}}
-    else if(a==='credits')show('<span class="kicker">PHOTO & TYPE CREDITS</span><h2 class="modal-title">Prototype materials</h2><p class="modal-desc">Sixteen real photographs are reused from this project’s existing Unsplash sample library. Eight phone screenshots are fictional sample graphics. The room, furniture and interfaces are original code-drawn graphics informed by the supplied isometric-room and bright pixel-game references.</p><p class="modal-note">Photo source IDs: photo-1494790108377-be9c29b29330; photo-1509042239860-f550ce710b93; photo-1502602898657-3e91760cbb34; photo-1491841550275-ad7854e35ca6; photo-1507525428034-b723cf961d3e; photo-1506794778202-cad84cf45f1d; photo-1497215728101-856f4ea42174; photo-1519681393784-d120267933ba; photo-1504674900247-0877df9cc836; photo-1441974231531-c6227db76b6e; photo-1534528741775-53994a69daeb; photo-1565299624946-b28f40a0ae38; photo-1551024709-8f23befc6f87; photo-1472214103451-9374bd1c798e; photo-1513151233558-d860c5398176; photo-1490750967868-88aa4486c946.</p><p class="modal-note">Typeface: DejaVu Sans. Its licence is included with the prototype. Categories, previous progress and friends are demo data. No user photos are uploaded.</p>');
+    else if(a==='credits')show('<span class="kicker">PHOTO & TYPE CREDITS</span><h2 class="modal-title">Prototype materials</h2><p class="modal-desc">The two demo days include twelve photos from Zhan’s collection, four Unsplash photos and eight fictional screenshots. Photo search uses prepared visual tags.</p><p class="modal-note">Unsplash photo IDs: photo-1509042239860-f550ce710b93, photo-1504674900247-0877df9cc836, photo-1565299624946-b28f40a0ae38, photo-1551024709-8f23befc6f87.</p><p class="modal-note">Typeface: DejaVu Sans. Its licence is included with the prototype. Categories, previous progress and friends are demo data. No user photos are uploaded.</p>');
   });
   document.addEventListener('submit', event => {
     if (event.target.id === 'cabin-journal-save') {

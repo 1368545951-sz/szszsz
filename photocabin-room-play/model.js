@@ -16,7 +16,7 @@
     {id:'sunset-wall',name:'Sunset palette',level:5,group:'wallpaper',colour:'#f9a56f',desc:'Warm coral walls and a golden floor.'}
   ];
   const positions=[[300,300,-13],[530,310,18],[755,270,-10],[920,340,12],[270,520,23],[460,520,-22],[690,500,15],[900,560,-18],[240,760,-12],[480,790,24],[710,740,-18],[890,850,13]];
-  const sample=id=>samples.find(p=>p.id===id);
+  const sample=id=>samples.find(p=>p.id===id) || samples.legacy?.[id];
   const level=s=>stages.reduce((n,x,i)=>s.xp>=x?i+1:n,1);
   const fresh=()=>{const s={version:2,day:1,displayDay:1,xp:80,earned:{1:0},completed:[],items:[],debris:[],cleaned:0,installed:[],styles:{},places:{},favourite:null,displayed:[],next:1,history:[],rankVisible:true,skipped:0,roomTier:0,vacuumDiscovered:false,hintsDismissed:{}};addPack(s);return s;};
   function floorPosition(s,index){if(!roomTier(s)){const [u,v,r]=positions[index%positions.length];return{u:u+(s.day%3-1)*13,v,r};}const size=roomSize(s),slot=(index*5+s.day*3)%12;const u=[.23,.44,.65,.86][slot%4]*size,v=[.29,.55,.82][Math.floor(slot/4)]*size;const jitter=((index+s.day)%3-1)*size*.018;return{u:u+jitter,v:v-jitter,r:positions[index%positions.length][2]};}
