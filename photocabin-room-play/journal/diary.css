@@ -92,3 +92,40 @@ body { background:var(--yellow); }
   .sticker-tools button:nth-of-type(4) { min-height:28px; }
 }
 .journal-controls button[data-daynote-share] { text-decoration:none; }
+
+/* Snapshot measurements use the same media queries as the editor. */
+.journal-stage.print-stage {
+  position:fixed; top:0; left:-100000px; margin:0; padding:0; visibility:hidden;
+  pointer-events:none; max-width:none;
+}
+.print-stage .diary-book * { transform:none!important; transition:none!important; }
+.share-book.daynote-actions-dialog {
+  width:min(94vw,860px); max-width:none; padding:16px; max-height:96vh; max-height:96dvh;
+  border:1px solid var(--wood); box-shadow:0 7px 0 #bb914d;
+}
+.share-book [hidden],.share-book [role=status]:empty { display:none!important; }
+.share-book header,.share-book nav,.share-book footer {
+  display:flex; align-items:center; justify-content:center; gap:12px;
+}
+.share-book header { justify-content:space-between; margin-bottom:8px; }
+.share-book h2 { font-size:21px; margin:0; padding:0; letter-spacing:-.6px; }
+.share-book button,.share-book a[download] {
+  min-width:44px; min-height:44px; display:grid; place-items:center; font-size:14px;
+  font-weight:600; border-radius:12px; color:var(--ink); text-decoration:none;
+}
+.share-book .close-preview { font-size:26px; }
+.share-book .daynote-share-previews { display:block; }
+.share-book .daynote-share-previews img {
+  display:block; width:auto; height:auto; max-width:100%; max-height:calc(92vh - 210px);
+  max-height:calc(92dvh - 210px); margin:auto; border:0; border-radius:10px; background:var(--yellow);
+}
+.share-book nav { font-size:13px; margin-top:4px; }
+.share-book footer { margin-top:10px; }
+.share-book footer .primary,.share-book a[download] { margin:0; padding:0 14px; }
+.share-book a[download] { background:#d0f0d7; border:1px solid #448466; }
+.share-book [role=status] { font-size:13px; text-align:center; line-height:1.4; margin-top:10px; }
+@media(max-width:720px) {
+  .share-book.daynote-actions-dialog { width:min(96vw,430px); padding:10px; }
+  .share-book footer { gap:6px; }
+  .share-book footer .primary,.share-book a[download] { flex:1; padding:0 4px; font-size:13px; }
+}
