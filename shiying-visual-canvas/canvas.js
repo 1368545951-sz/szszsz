@@ -146,7 +146,7 @@ Object.values(phase).forEach(el=>el.style.opacity=signal||layout==='strip'?0:.65
 function visibleBox(){return{x:-camera.x/camera.z,y:-camera.y/camera.z,w:viewport.clientWidth/camera.z,h:viewport.clientHeight/camera.z}}
 function updateCamera(smooth=false){
   if(document.body.classList.contains('cabin-finder')){
-    $('links').style.setProperty('--strand',Math.min(3.6,1.8/camera.z)+'px');
+    $('links').style.setProperty('--strand',Math.min(2.6,1.25/camera.z)+'px');
   }
   world.classList.toggle('smooth',smooth);world.style.transform=`translate(${camera.x}px,${camera.y}px) scale(${camera.z})`;$('zoomLevel').textContent=Math.round(camera.z*100)+'%';const b=visibleBox(),r=$('miniView');if(r){r.setAttribute('x',b.x);r.setAttribute('y',b.y);r.setAttribute('width',b.w);r.setAttribute('height',b.h)}if(smooth){clearTimeout(updateCamera.timeout);updateCamera.timeout=setTimeout(()=>world.classList.remove('smooth'),900)}}
 function fitBox(box,padding=80,{smooth=true}={}){
@@ -240,6 +240,11 @@ function drawLink(a,b,active){if(!a||!b)return;const path=document.createElement
   const bow=(rand(Math.floor(ax+by))>.5?1:-1)*Math.min(155,d*.49);
   const u=-dy/d*bow,v=dx/d*bow;
   path.setAttribute('d',`M${ax},${ay} C${ax+.27*dx+u},${ay+.27*dy+v} ${ax+.73*dx+u},${ay+.73*dy+v} ${bx},${by}`);
+}
+// Stable thread colours, independent of zoom and the order of rendering.
+if(document.body.classList.contains('cabin-finder')){
+  const hue=Math.abs(Math.round(ax*17+ay*13+bx*7+by*3))%5;
+  path.setAttribute('data-hue',String(hue));
 }
 if(active)path.classList.add('active-line');$('links').append(path)}
 function within(ev,el){const r=el.getBoundingClientRect();return ev.clientX>=r.left&&ev.clientX<=r.right&&ev.clientY>=r.top&&ev.clientY<=r.bottom}
