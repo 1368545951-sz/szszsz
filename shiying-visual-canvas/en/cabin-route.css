@@ -87,7 +87,7 @@
 .cabin-finder:not(.dark) #referenceFeedback:not(.has-reference) {color:#184e3d}
 .cabin-finder:not(.dark) #referenceFeedback[data-aspect=subject] {background:#f7d4e3;color:#652039;border-color:#b94170}
 .cabin-finder:not(.dark) #referenceFeedback[data-aspect=background] {background:#d0f0d7;color:#184e3d;border-color:#23775a}
-.cabin-finder:not(.dark) #links path {stroke:#755136;opacity:.48;stroke-width:1.5;vector-effect:non-scaling-stroke}
+.cabin-finder:not(.dark) #links path {stroke:#72432f;opacity:.84;stroke-width:var(--strand,2px);vector-effect:non-scaling-stroke}
 .cabin-finder:not(.dark) #links .active-line {stroke:#b7452c;opacity:.85;stroke-width:2.5}
 .cabin-finder:not(.dark) .viewtools .active {background:#25493e;color:white}
 .cabin-finder:not(.dark) .brand span {color:#4f462d}
@@ -247,4 +247,11 @@
   .cabin-finder #keptNote:not([hidden]) {height:34px;margin-top:24px;margin-bottom:4px}
   .cabin-finder #inspectPhoto {min-height:105px;max-height:clamp(102px,calc(100dvh - var(--tray-height) - var(--head-height) - 285px),172px)}
   .cabin-finder .inspect-caption {margin-top:1px}
+}
+
+.cabin-finder.dark #links path {stroke:#ffe0a3;opacity:.78;stroke-width:1.85;vector-effect:non-scaling-stroke}
+.cabin-finder #links path {stroke-linecap:round}
+.cabin-finder .photo,.cabin-finder #inspectFrame { -webkit-touch-callout:none; -webkit-user-select:none; user-select:none }
+.cabin-finder .photo.held,.cabin-finder #inspectFrame.held {
+  outline:3px solid #23775a;outline-offset:4px;box-shadow:0 6px 16px #354f4555;z-index:30;
 }
