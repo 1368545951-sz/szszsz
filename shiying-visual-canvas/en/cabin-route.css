@@ -64,3 +64,187 @@
 .from-keep-drawer .photo.soft img, #inspectPhoto.soft {filter:blur(2px)}
 .from-keep-drawer:has(#inspector:not([hidden])) #searchForm {opacity:0;pointer-events:none}
 .from-keep-drawer .photo.matched img {max-height:210px}
+
+/* The room's actual wallpaper stays fixed while the photo map moves. */
+.cabin-finder:not(.dark) {
+  --bg:#fff06a; --ink:#292f2c; --muted:#534937; --line:#a18651;
+  --blue:#234c40; --tray:#fff3c5; --paper:#fffaf0; --wall:#fff9df;
+}
+.cabin-finder:not(.dark) #viewport {
+  box-shadow:none;
+  background:
+    repeating-linear-gradient(to left,var(--left-stripe) 0 var(--left-width),var(--left-base) var(--left-width) var(--pitch)) left top / 50% 100% no-repeat,
+    repeating-linear-gradient(to right,var(--right-stripe) 0 var(--right-width),var(--right-base) var(--right-width) var(--pitch)) right top / 50% 100% no-repeat;
+}
+.finder-guide {display:none}
+.cabin-finder .photo .photo-number {color:#52412f;opacity:1;font-size:13px}
+.cabin-finder .photo[data-entry] .photo-number {color:#13442c;font-size:12px}
+.cabin-finder:not(.dark) #searchForm #query {background:#fff;border-color:#9f8550}
+.cabin-finder:not(.dark) #searchForm [type=submit] {background:#214e42;color:#fff}
+.cabin-finder:not(.dark) #savedBtn {background:#e4d8f7;color:#402965;border-color:#7250aa}
+.cabin-finder:not(.dark) #resetBtn {background:#ffe1d0;color:#713621;border-color:#ba6443}
+.cabin-finder:not(.dark) #scopeBtn:not(:disabled) {background:#dbeafa;color:#234469;border-color:#4f7194}
+.cabin-finder:not(.dark) #referenceFeedback:not(.has-reference) {color:#184e3d}
+.cabin-finder:not(.dark) #referenceFeedback[data-aspect=subject] {background:#f7d4e3;color:#652039;border-color:#b94170}
+.cabin-finder:not(.dark) #referenceFeedback[data-aspect=background] {background:#d0f0d7;color:#184e3d;border-color:#23775a}
+.cabin-finder:not(.dark) #links path {stroke:#755136;opacity:.48;stroke-width:1.5;vector-effect:non-scaling-stroke}
+.cabin-finder:not(.dark) #links .active-line {stroke:#b7452c;opacity:.85;stroke-width:2.5}
+.cabin-finder:not(.dark) .viewtools .active {background:#25493e;color:white}
+.cabin-finder:not(.dark) .brand span {color:#4f462d}
+.cabin-finder:not(.dark) #tray button:disabled {opacity:.65}
+.cabin-finder:not(.dark) #tray .ref-token .ref-remove {color:#78332c;background:#ffebe1}
+.cabin-finder:not(.dark) #tray .ref-token .ref-mode {color:#184e3d;background:#d0f0d7}
+.cabin-finder:not(.dark) #tray .ref-token.negative .ref-mode {color:#733820;background:#ffe1d0}
+@media(max-width:700px){
+  .cabin-finder {
+    --tray-height:calc(102px + env(safe-area-inset-bottom));
+    --head-height:calc(56px + env(safe-area-inset-top));
+  }
+  .cabin-finder:has(.ref-token) {--tray-height:calc(116px + env(safe-area-inset-bottom))}
+  .cabin-finder header {height:var(--head-height);padding-block:calc(6px + env(safe-area-inset-top)) 6px}
+  .cabin-finder #viewport {bottom:var(--tray-height)}
+  .cabin-finder #searchForm,.cabin-finder.searching #searchForm {
+    top:var(--head-height);left:0;right:0;width:100%;padding:6px 10px;
+    grid-template-columns:minmax(0,1fr) auto auto;gap:6px;
+    background:var(--paper);border:none;border-radius:0;box-shadow:none;
+  }
+  .cabin-finder #searchForm label {
+    position:absolute;clip-path:inset(50%);width:1px;height:1px;white-space:nowrap;overflow:hidden;
+  }
+  .cabin-finder #searchForm #query,.cabin-finder #searchForm button {
+    grid-column:1;grid-row:1;min-height:40px;height:40px;
+    width:100%;min-width:0;padding:5px 8px;font-size:16px;
+  }
+  .cabin-finder #searchForm [type=submit] {grid-column:2;font-size:13px;min-width:55px}
+  .cabin-finder #searchForm #keptOnly {grid-column:3;grid-row:1;height:40px;padding-inline:8px;font-weight:700}
+  .cabin-finder #startGuide,.cabin-finder.searching #startGuide {
+    top:calc(var(--head-height) + 52px);left:0;right:0;padding:1px 8px 6px;
+    min-height:25px;height:auto;max-width:none;display:flex;justify-content:center;
+    background:var(--paper);border:0;border-bottom:1px solid var(--line);
+    border-radius:0;box-shadow:0 2px 0 var(--shadow);text-align:center;
+  }
+  .cabin-finder #startGuide>b,.cabin-finder #startGuide p,
+  .cabin-finder:not(.searching) #referenceFeedback,.cabin-finder .status-line {display:none}
+  .cabin-finder:not(.searching) .finder-guide {display:block;font-size:12px;line-height:18px;color:var(--blue);font-weight:600}
+  .cabin-finder #referenceFeedback,.cabin-finder #referenceFeedback.has-reference {
+    font-size:12px;line-height:16px;font-weight:700;padding:2px 5px;border-width:1px;
+  }
+  .cabin-finder #fieldLabels {display:none}
+  .cabin-finder .viewtools,.cabin-finder .zoomtools {
+    bottom:8px;gap:0;padding:2px;border-radius:10px;box-shadow:1px 2px 0 var(--shadow);
+  }
+  .cabin-finder .viewtools {left:8px}
+  .cabin-finder .viewtools button {font-size:12px;min-height:37px;padding:6px 8px}
+  .cabin-finder .zoomtools {right:8px}
+  .cabin-finder .zoomtools button {width:35px;height:37px;font-size:22px}
+  .cabin-finder .zoom-divider {margin:0}
+  .cabin-finder #zoomLevel {font-size:11px;min-width:36px;width:36px}
+  .cabin-finder #minimap {left:8px;bottom:59px;width:58px;height:40px;box-shadow:none}
+  .cabin-finder .viewtools #focusBtn {
+    position:absolute;left:66px;bottom:48px;min-width:max-content;white-space:nowrap;
+    background:var(--mint);border:1px solid var(--blue);border-radius:9px;min-height:39px;
+  }
+  .cabin-finder #tray {
+    height:var(--tray-height);padding:5px 9px calc(6px + env(safe-area-inset-bottom));
+    display:grid;grid-template-columns:minmax(0,1fr) auto auto;grid-template-rows:36px minmax(0,1fr);
+    gap:4px 7px;border-radius:13px 13px 0 0;border-top:2px solid var(--line);box-shadow:0 -2px 0 var(--shadow);
+  }
+  .cabin-finder .tray-head,.cabin-finder .tray-tail {display:contents}
+  .cabin-finder .tray-head>span {grid-area:1/1;align-self:center;font-size:13px}
+  .cabin-finder .tray-head>div {grid-area:1/2;display:flex;gap:5px}
+  .cabin-finder .tray-head button,.cabin-finder .tray-tail button {
+    min-height:36px;padding:4px 8px;font-size:12px;white-space:nowrap;border-radius:9px;
+  }
+  .cabin-finder #savedBtn {grid-area:1/3}
+  .cabin-finder #scopeBtn {grid-area:2/3;align-self:center;min-height:40px;font-size:12px}
+  .cabin-finder #trail {grid-area:2/1/3/3;height:100%;padding:0;gap:8px;scrollbar-width:none}
+  .cabin-finder #emptyTrail {
+    min-height:42px;height:42px;padding:2px 7px;gap:7px;border-width:1.5px;flex:1;
+    font-size:12px;line-height:1.2;color:var(--blue);justify-content:center;
+  }
+  .cabin-finder .empty-ring {height:25px;width:25px;font-size:17px;flex:none}
+  .cabin-finder .text-token {min-height:40px;padding:2px 5px;gap:3px}
+  .cabin-finder .text-token .remove {width:29px}
+  .cabin-finder .ref-token {
+    grid-template-columns:48px minmax(87px,max-content) 31px;grid-template-rows:28px 28px;
+    padding:2px 3px;align-items:center;gap:2px 4px;background:var(--paper);
+    border:1px solid var(--line);border-radius:9px;
+  }
+  .cabin-finder .ref-token img {grid-area:1/1/3/2;width:46px;height:51px;box-shadow:none}
+  .cabin-finder .ref-token .ref-label {grid-area:1/2;min-width:82px;font-size:12px;line-height:1.2}
+  .cabin-finder .ref-token .ref-remove,.cabin-finder .ref-token .ref-mode {
+    position:static;width:30px;height:28px;min-height:28px;line-height:24px;
+    font-size:20px;grid-area:1/3;align-self:center;
+  }
+  .cabin-finder .ref-token .ref-mode {grid-area:2/3}
+  .cabin-finder .ref-token input {grid-area:2/2;width:86px;justify-self:center;min-width:0;min-height:26px;margin:0}
+  .cabin-finder #inspector {
+    top:calc(var(--head-height) + 10px);padding-block:6px 9px;
+    left:21px;right:21px;width:auto;
+  }
+  .cabin-finder .inspect-top {margin-bottom:21px}
+  .cabin-finder #photoReason {margin-top:28px;font-size:12px;line-height:1.35}
+  .cabin-finder #keptNote:not([hidden]) {margin-top:28px}
+  .cabin-finder .inspect-actions button {font-size:11px}
+}
+@media(max-width:365px){
+  .cabin-finder .viewtools button {font-size:11px;padding-inline:5px}
+  .cabin-finder .zoomtools button {width:30px}
+  .cabin-finder #zoomLevel {min-width:32px;width:32px}
+  .cabin-finder #tray {gap:4px;padding-inline:6px}
+  .cabin-finder .tray-head button,.cabin-finder .tray-tail button {font-size:11px;padding-inline:6px}
+  .cabin-finder #emptyTrail {font-size:11px}
+  .cabin-finder #searchForm #keptOnly {padding-inline:5px;font-size:11px}
+}
+@media(max-width:700px){
+  .cabin-finder .photo img {max-height:144px}
+  .cabin-finder .photo.matched img,.cabin-finder .photo.matched:hover img {
+    box-shadow:none;
+  }
+  .cabin-finder .photo.matched:not([data-entry]) {
+    border:2px solid #866840;box-shadow:3px 4px 0 #624c3230;background:#fffdf8;
+  }
+  .cabin-finder .photo[data-entry] {background:#d0f0d7;border-color:#216345}
+  .cabin-finder .photo[data-entry] .photo-number {font-size:14px;font-weight:700}
+  .cabin-finder #inspectPhoto {
+    height:auto;
+    min-height:clamp(114px,24dvh,215px);
+    max-height:clamp(128px,calc(100dvh - var(--tray-height) - var(--head-height) - 295px),365px);
+  }
+  .cabin-finder #inspector {padding-inline:24px}
+  .cabin-finder #keptNote:not([hidden]) {height:46px}
+  .cabin-finder .photo.matched img {max-height:164px}
+  .cabin-finder .photo .photo-number {bottom:4px}
+  .cabin-finder .photo:is(.matched,.reference) .photo-number {font-size:15px}
+  .cabin-finder #toast {top:var(--head-height);bottom:auto;width:max-content;text-align:center}
+  .cabin-finder .tray-head .slash {display:none}
+  .cabin-finder #signalCount {margin-left:4px;display:inline-block}
+  .cabin-finder #hint {display:none}
+  .cabin-finder .brand {min-width:0}
+  .cabin-finder #referenceFeedback.has-reference {line-height:15px;font-size:11px}
+  .cabin-finder .photo.result-arriving img {animation:none}
+  .cabin-finder .photo.result-arriving {outline:2px solid #35775b;outline-offset:2px}
+  .cabin-finder .viewtools #focusBtn {color:var(--blue)}
+  .cabin-finder .photo.reference:not(.matched) {z-index:3}
+  .cabin-finder #scopeBtn:disabled {color:var(--ink)}
+  .cabin-finder #startGuide p {display:none}
+}
+@media(max-width:365px){
+  .cabin-finder .brand,.from-keep-drawer .brand {font-size:17px;padding-left:25px;letter-spacing:-.9px}
+  .cabin-finder .brand:before,.from-keep-drawer .brand:before {width:19px;height:19px}
+  .cabin-finder .brand span {font-size:7px;letter-spacing:.5px}
+  .from-keep-drawer header {padding-inline:6px;gap:3px}
+  .from-keep-drawer header nav a {padding-inline:4px}
+  .cabin-finder .tray-head>span {font-size:12px}
+  .cabin-finder .tray-head>div {gap:3px}
+  .cabin-finder .tray-head button,.cabin-finder .tray-tail button {padding-inline:5px}
+  .cabin-finder #signalCount {padding-inline:3px}
+}
+@media(max-width:700px) and (max-height:650px){
+  .cabin-finder #inspector {top:calc(var(--head-height) + 3px);padding-block:3px}
+  .cabin-finder .inspect-top {margin-bottom:15px}
+  .cabin-finder #photoReason {font-size:11px;margin-top:24px;margin-bottom:4px}
+  .cabin-finder #keptNote:not([hidden]) {height:34px;margin-top:24px;margin-bottom:4px}
+  .cabin-finder #inspectPhoto {min-height:105px;max-height:clamp(102px,calc(100dvh - var(--tray-height) - var(--head-height) - 285px),172px)}
+  .cabin-finder .inspect-caption {margin-top:1px}
+}

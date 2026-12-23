@@ -86,3 +86,49 @@ if (cabinLibrary) {
   };
   render();
 }
+
+// Unfold the left and right walls across the finder. Derive stripe widths
+// from the projected room at the same screen size, independent of map zoom.
+(() => {
+  let room;
+  try { room=JSON.parse(localStorage.getItem('photocabin-room-play-v1')); } catch {}
+  function wallpaper(){
+    const spec=RoomArt.wallpaper(room||{});
+    const w=innerWidth;
+    const maxWidth=Math.min(1320,w)-(w<=900?30:44);
+    const stageWidth=w<=700 ? Math.min(540,w)
+      : matchMedia('(orientation:portrait)').matches ? maxWidth
+      : Math.min(maxWidth,w<=1400?1040:w>=1500?1280:1180,
+          (innerHeight-(w<=1400?205:w>=1500?240:235))*1.2766);
+    const unit=Math.max(1,stageWidth)/1200*spec.projection;
+    const style=viewport.style;
+    style.setProperty('--pitch',unit*spec.pitch+'px');
+    for(const side of ['left','right']){
+      style.setProperty('--'+side+'-base',spec[side].base);
+      style.setProperty('--'+side+'-stripe',spec[side].stripe);
+      style.setProperty('--'+side+'-width',unit*spec[side].width+'px');
+    }
+  }
+  wallpaper();
+  window.addEventListener('resize',wallpaper);
+  const brief=document.createElement('span');
+  brief.className='finder-guide';
+  brief.textContent='Tap a photo for clues · Drag the wall to explore';
+  $('startGuide').prepend(brief);
+  $('query').placeholder=cabinLibrary && innerWidth>=380?'Search photos or notes':'Search photos';
+  // The bar above the photos already reports successful reference additions.
+  const addVisualClue=addRef;
+  addRef=function(id,aspect){
+    const count=state.refs.length;
+    addVisualClue(id,aspect);
+    if (compactFinder() && count!==state.refs.length) {
+      clearTimeout(toastTimer);
+      $('toast').classList.remove('show');
+    }
+  };
+  $('query').setAttribute('aria-label',$('query').placeholder);
+  if(compactFinder()){
+    if(cabinLibrary)document.body.classList.remove('dark');
+    browsePhotos();
+  }
+})();

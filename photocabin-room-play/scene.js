@@ -1,7 +1,8 @@
 (() => {
   let canvas,ctx,get,last=0,dragging=false;const cache={};
   const ink='#34312d';
-  const scale=()=>[0.72,0.64,0.56][get?Room.roomTier(get()):0];
+  const scales=[0.72,0.64,0.56];
+  const scale=()=>scales[get?Room.roomTier(get()):0];
   // A fixed phone viewport keeps the edges at 30 degrees on screen.
   // The CSS stage is 100:93 while the drawing and hit-test grid is 1200:940.
   const phone=window.matchMedia?.('(max-width:700px)');
@@ -15,6 +16,18 @@
     return {x,y,z:height/220,base:height+top};
   });
   const view=()=>phone?.matches?phoneViews[get?Room.roomTier(get()):0]:desktop;
+  // The finder uses the same two wall planes, projected at the cabin's scale.
+  function wallpaper(s){
+    const tier=Room.roomTier(s), theme=s.styles?.wallpaper;
+    const studio=theme==='stripe-wall';
+    return {
+      projection:(phone?.matches?phoneViews[tier]:desktop).x*scales[tier],
+      pitch:70,
+      left:{base:studio?'#ffe1eb':theme==='sunset-wall'?'#ffcb9d':'#fff1c0',
+        stripe:studio?'#f7c3d8':'#fff8dc',width:26},
+      right:{base:studio?'#c3e5ed':'#fff9dd',stripe:studio?'#d5edf4':'#fff1c6',width:22}
+    };
+  }
   function q(u,v,z=0){
     const c=view(), k=scale();
     return {x:600+(u-v)*c.x*k,y:c.base+((u+v)*c.y-z*c.z)*k};
@@ -69,16 +82,18 @@
   ];}
   function motionStart(name,now){ctx.save();if(!dragging)return;const z=zones().find(z=>z.name===name),x=z.points.reduce((s,p)=>s+p.x,0)/z.points.length,y=z.points.reduce((s,p)=>s+p.y,0)/z.points.length;ctx.translate(x,y);ctx.rotate(Math.sin(now/155)*.012);ctx.translate(-x,-y);}
   function motionEnd(){ctx.restore();}
-  function draw(now){requestAnimationFrame(draw);if(now-last<100)return;last=now;const s=get(),theme=s.styles.wallpaper,wallA=theme==='sunset-wall'?'#ffcb9d':theme==='stripe-wall'?'#ffe1eb':'#fff1c0',wallB=theme==='stripe-wall'?'#c3e5ed':'#fff9dd';ctx.clearRect(0,0,1200,940);ctx.lineJoin='round';
+  function draw(now){requestAnimationFrame(draw);if(now-last<100)return;last=now;const s=get(),theme=s.styles.wallpaper,paper=wallpaper(s);ctx.clearRect(0,0,1200,940);ctx.lineJoin='round';
     const size=Room.roomSize(s),wallHeight=220/scale();
     // Crisp isometric room: no separate photo-work area.
     poly([q(0,0,-26),q(size,0,-26),q(size,size,-26),q(0,size,-26)],'#c6924126',null);
     poly([q(0,0,-16),q(size,0,-16),q(size,size,-16),q(0,size,-16)],'#f3d188');poly([q(0,size,-16),q(size,size,-16),q(size,size,0),q(0,size,0)],'#d69551');poly([q(size,0,-16),q(size,size,-16),q(size,size,0),q(size,0,0)],'#bd8047');
     plane(0,0,size,size,0,theme==='sunset-wall'?'#efa054':'#e9b16d');if(Room.roomTier(s)>0){plane(1000,0,size-1000,size,0,'#f0c58a',null);plane(0,1000,1000,size-1000,0,'#f0c58a',null);}if(Room.roomTier(s)>1){plane(1450,0,size-1450,size,0,'#f4d29c',null);plane(0,1450,1450,size-1450,0,'#f4d29c',null);}
     for(let v=0;v<size;v+=72){path([q(0,v),q(size,v)],'#b77943',1.4);for(let u=(v/72%2)*110;u<size;u+=230){path([q(u,v),q(u,Math.min(size,v+72))],'#c48b51',1.4);path([q(u+30,v+20),q(Math.min(u+130,size),v+20)],'#eec58d',1);}}
-    poly([q(0,0),q(0,size),q(0,size,wallHeight),q(0,0,wallHeight)],wallA);poly([q(0,0),q(size,0),q(size,0,wallHeight),q(0,0,wallHeight)],wallB);
+    poly([q(0,0),q(0,size),q(0,size,wallHeight),q(0,0,wallHeight)],paper.left.base);poly([q(0,0),q(size,0),q(size,0,wallHeight),q(0,0,wallHeight)],paper.right.base);
     // Wallpaper stripes stay in the wall plane.
-    for(let a=0;a<size;a+=70){wall('left',a,8,26,(wallHeight-15),theme==='stripe-wall'?'#f7c3d8':'#fff8dc',null);wall('right',a,8,22,(wallHeight-15),theme==='stripe-wall'?'#d5edf4':'#fff1c6',null);}
+    for(let a=0;a<size;a+=paper.pitch){
+      for(const side of ['left','right'])wall(side,a,8,paper[side].width,wallHeight-15,paper[side].stripe,null);
+    }
     wall('left',0,0,size,13,'#bb8650');wall('right',0,0,size,13,'#b9814c');wall('left',0,(wallHeight-5),size,11,'#fff5ca');wall('right',0,(wallHeight-5),size,11,'#fff5ca');
     // Window, hills and curtains.
     wall('right',580,88,310,150,'#9b6f46');wall('right',590,97,290,133,'#f2d498');wall('right',601,108,268,111,'#81cfe4');
@@ -127,5 +142,5 @@
     // Outline caps complete the doll-house structure.
     path([q(0,size),q(0,size,wallHeight),q(0,0,wallHeight),q(size,0,wallHeight),q(size,0)],ink,4);
   }
-  window.RoomArt={zones,wallPhotos,setDragging(on){dragging=on&&!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;},point:q,get anchors(){return roomAnchors();},start(el,provider){canvas=el;ctx=el.getContext('2d');get=provider;requestAnimationFrame(draw);},inverse(x,y){const c=view(),a=(x-600)/(c.x*scale()),b=(y-c.base)/(c.y*scale());return {u:(a+b)/2,v:(b-a)/2};}};
+  window.RoomArt={wallpaper,zones,wallPhotos,setDragging(on){dragging=on&&!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;},point:q,get anchors(){return roomAnchors();},start(el,provider){canvas=el;ctx=el.getContext('2d');get=provider;requestAnimationFrame(draw);},inverse(x,y){const c=view(),a=(x-600)/(c.x*scale()),b=(y-c.base)/(c.y*scale());return {u:(a+b)/2,v:(b-a)/2};}};
 })();
